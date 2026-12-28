@@ -76,9 +76,9 @@ public class ForgotPasswordService {
             return "邮箱不能为空";
         }
         
-        // 首先检查 Redis 是否启用（必须启用才能使用此功能）
-        if (!redisEnabled) {
-            logger.error("Redis未启用，忘记密码功能无法使用");
+        // 首先检查 Redis 是否可用（必须可用才能使用此功能）
+        if (!redisEnabled || !RedisUtil.isPoolReady()) {
+            logger.error("Redis未启用或未就绪，忘记密码功能无法使用");
             return "系统配置错误：Redis未启用，请联系管理员";
         }
         
@@ -92,34 +92,35 @@ public class ForgotPasswordService {
         
         // 检查发送间隔（1分钟内只能发送1次）
         String sendTimeKey = REDIS_KEY_PREFIX_SEND_TIME + email;
-        String lastSendTime = RedisUtil.getString(sendTimeKey);
-        
-        if (lastSendTime != null) {
-            try {
-                long lastSend = Long.parseLong(lastSendTime);
-                long now = System.currentTimeMillis();
-                long elapsed = (now - lastSend) / 1000; // 转换为秒
-                
-                if (elapsed < SEND_INTERVAL_SECONDS) {
-                    long remaining = SEND_INTERVAL_SECONDS - elapsed;
-                    logger.warn("发送验证码失败：发送过于频繁 - {}, 剩余 {} 秒", email, remaining);
-                    return "发送过于频繁，请" + remaining + "秒后再试";
-                }
-            } catch (NumberFormatException e) {
-                logger.error("解析上次发送时间失败", e);
-            }
-        }
-        
-        // 生成验证码
-        String verificationCode = generateVerificationCode();
-        
-        // 存储验证码到Redis（5分钟过期）
         String codeKey = REDIS_KEY_PREFIX_VERIFICATION_CODE + email;
-        RedisUtil.setValue(codeKey, verificationCode, VERIFICATION_CODE_EXPIRE_SECONDS);
-        
-        // 记录发送时间（用于限制发送频率）
-        RedisUtil.setValue(sendTimeKey, String.valueOf(System.currentTimeMillis()), SEND_INTERVAL_SECONDS);
-        
+        String verificationCode;
+        try {
+            String lastSendTime = RedisUtil.getString(sendTimeKey);
+
+            if (lastSendTime != null) {
+                try {
+                    long lastSend = Long.parseLong(lastSendTime);
+                    long now = System.currentTimeMillis();
+                    long elapsed = (now - lastSend) / 1000; // 转换为秒
+
+                    if (elapsed < SEND_INTERVAL_SECONDS) {
+                        long remaining = SEND_INTERVAL_SECONDS - elapsed;
+                        logger.warn("发送验证码失败：发送过于频繁 - {}, 剩余 {} 秒", email, remaining);
+                        return "发送过于频繁，请" + remaining + "秒后再试";
+                    }
+                } catch (NumberFormatException e) {
+                    logger.error("解析上次发送时间失败", e);
+                }
+            }
+
+            verificationCode = generateVerificationCode();
+            RedisUtil.setValue(codeKey, verificationCode, VERIFICATION_CODE_EXPIRE_SECONDS);
+            RedisUtil.setValue(sendTimeKey, String.valueOf(System.currentTimeMillis()), SEND_INTERVAL_SECONDS);
+        } catch (Exception e) {
+            logger.error("写入忘记密码验证码失败 - 邮箱: {}", email, e);
+            return "系统繁忙，请稍后重试";
+        }
+
         // 发送邮件
         try {
             String subject = "密码重置验证码";
@@ -133,9 +134,12 @@ public class ForgotPasswordService {
             
         } catch (SendEMailException e) {
             logger.error("发送验证码邮件失败 - 邮箱: {}", email, e);
-            // 如果发送失败，清除已存储的验证码和发送时间
-            RedisUtil.deleteKey(codeKey);
-            RedisUtil.deleteKey(sendTimeKey);
+            try {
+                RedisUtil.deleteKey(codeKey);
+                RedisUtil.deleteKey(sendTimeKey);
+            } catch (Exception cleanupError) {
+                logger.warn("清理忘记密码验证码失败 - 邮箱: {}", email, cleanupError);
+            }
             return "邮件发送失败：" + e.getMessage() + "，请检查邮件配置或稍后重试";
         }
     }
@@ -168,15 +172,21 @@ public class ForgotPasswordService {
             return "用户不存在";
         }
         
-        // 首先检查 Redis 是否启用
-        if (!redisEnabled) {
-            logger.error("Redis未启用，无法验证验证码");
+        // 首先检查 Redis 是否可用
+        if (!redisEnabled || !RedisUtil.isPoolReady()) {
+            logger.error("Redis未启用或未就绪，无法验证验证码");
             return "系统配置错误：Redis未启用，请联系管理员";
         }
         
         // 验证验证码
         String codeKey = REDIS_KEY_PREFIX_VERIFICATION_CODE + email;
-        String storedCode = RedisUtil.getString(codeKey);
+        String storedCode;
+        try {
+            storedCode = RedisUtil.getString(codeKey);
+        } catch (Exception e) {
+            logger.error("读取忘记密码验证码失败 - 邮箱: {}", email, e);
+            return "系统繁忙，请稍后重试";
+        }
         
         if (storedCode == null) {
             logger.warn("重置密码失败：验证码已过期或不存在 - {}", email);
@@ -189,7 +199,12 @@ public class ForgotPasswordService {
         }
         
         // 验证通过，删除验证码（防止重复使用）
-        RedisUtil.deleteKey(codeKey);
+        try {
+            RedisUtil.deleteKey(codeKey);
+        } catch (Exception e) {
+            logger.error("删除忘记密码验证码失败 - 邮箱: {}", email, e);
+            return "系统繁忙，请稍后重试";
+        }
         
         // 更新密码
         try {

@@ -74,7 +74,7 @@ public class ApiCaptchaService {
     }
 
     private void store(String captchaId, String code) {
-        if (redisEnabled && RedisUtil.isEnabled()) {
+        if (redisEnabled && RedisUtil.isPoolReady()) {
             try {
                 RedisUtil.setValue(REDIS_KEY_PREFIX + captchaId, code, EXPIRE_SECONDS);
                 return;
@@ -86,12 +86,10 @@ public class ApiCaptchaService {
     }
 
     private String take(String captchaId) {
-        if (redisEnabled && RedisUtil.isEnabled()) {
+        if (redisEnabled && RedisUtil.isPoolReady()) {
             try {
-                String key = REDIS_KEY_PREFIX + captchaId;
-                String value = RedisUtil.getString(key);
+                String value = RedisUtil.getAndDelete(REDIS_KEY_PREFIX + captchaId);
                 if (value != null) {
-                    RedisUtil.deleteKey(key);
                     return value;
                 }
             } catch (Exception e) {
