@@ -20,7 +20,7 @@ cd ../XrSigan/XrSigan-server && mvn -DskipTests package
 cd ../XrSigan-console && npm ci && npm run build
 ```
 
-GitHub Actions 会按同样顺序构建两仓。两个仓仍为 Private 时，产品仓 workflow 需要仓库密钥 `XRSIGAN_CORE_READ_TOKEN` 才能检出 `XrSigan-core`；两仓改为 Public 后，默认 `GITHUB_TOKEN` 即可。
+GitHub Actions 会按同样顺序构建两仓：先检出并安装公开的 `XrSigan-core`，再打包 server、构建 console。
 
 本地开发默认后端 `8088`，管理端 `http://localhost:5173/console/`。
 
