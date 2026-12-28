@@ -29,7 +29,7 @@ spring:
 
 ### 2. 执行数据库脚本
 
-在已执行 `init_starter.sql` 的基础上，额外执行流程模块脚本：
+在已执行 `init_sigan.sql` 的基础上，额外执行流程模块脚本：
 
 ```bash
 # PostgreSQL
@@ -76,4 +76,4 @@ mysql -u xrsigan -p xrsigan < docs/db/mysql/drop_workflow_tables.sql
 | `docs/db/postgresql/init_workflow.sql` | PostgreSQL 流程业务表初始化 |
 | `docs/db/mysql/drop_workflow_tables.sql` | MySQL 删除流程相关表 |
 | `docs/db/postgresql/drop_workflow_tables.sql` | PostgreSQL 删除流程相关表 |
-| `starter-lib/starter-workflow/` | 流程模块 Java 实现 |
+| `sigan-lib/sigan-workflow/` | 流程模块 Java 实现 |

@@ -1,2 +1,2 @@
 org.springframework.boot.EnvironmentPostProcessor=\
-com.appsbj.starter.cms.config.CmsEnvironmentPostProcessor
+com.appsbj.sigan.cms.config.CmsEnvironmentPostProcessor

@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-xrsigan}
     volumes:
       - db-data:/var/lib/postgresql/data
-      - ./XrSigan-server/docs/db/postgresql/init_starter.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./XrSigan-server/docs/db/postgresql/init_sigan.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U xrsigan -d xrsigan"]
       interval: 5s

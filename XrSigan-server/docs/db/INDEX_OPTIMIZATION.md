@@ -8,8 +8,8 @@
 
 ## 📁 文件说明
 
-### 1. `init_starter.sql`
-**位置**: PostgreSQL → `docs/db/postgresql/init_starter.sql`；MySQL → `docs/db/mysql/init_starter.sql`
+### 1. `init_sigan.sql`
+**位置**: PostgreSQL → `docs/db/postgresql/init_sigan.sql`；MySQL → `docs/db/mysql/init_sigan.sql`
 
 **说明**: 数据库初始化脚本，包含基础索引，已为两种数据库各维护一套脚本
 
@@ -32,7 +32,7 @@
 
 ### 1. 用户表 (users)
 
-#### 基础索引（init_starter.sql）
+#### 基础索引（init_sigan.sql）
 - `idx_users_username` - 用户名索引（唯一）
 - `idx_users_email` - 邮箱索引（唯一）
 - `idx_users_status` - 状态索引
@@ -53,7 +53,7 @@
 
 ### 2. 组织机构表 (organizations)
 
-#### 基础索引（init_starter.sql）
+#### 基础索引（init_sigan.sql）
 - `idx_organizations_parent_id` - 父组织索引
 - `idx_organizations_org_code` - 组织编码索引（唯一）
 - `idx_organizations_org_type` - 组织类型索引 ⭐ **新增**
@@ -69,7 +69,7 @@
 
 ### 3. 审批记录表 (approval_records)
 
-#### 基础索引（init_starter.sql）
+#### 基础索引（init_sigan.sql）
 - `idx_approval_records_business` - 业务类型+业务ID复合索引
 - `idx_approval_records_business_id` - 业务ID索引 ⭐ **新增**
 - `idx_approval_records_approver_id` - 审批人ID索引
@@ -90,7 +90,7 @@
 
 ### 4. 审批节点表 (approval_nodes)
 
-#### 基础索引（init_starter.sql）
+#### 基础索引（init_sigan.sql）
 - `idx_approval_nodes_process_id` - 流程ID索引
 - `idx_approval_nodes_approver_id` - 审批人ID索引 ⭐ **新增**
 - `idx_approval_nodes_status` - 状态索引
@@ -107,7 +107,7 @@
 
 ### 5. 操作日志表 (operation_logs)
 
-#### 基础索引（init_starter.sql）
+#### 基础索引（init_sigan.sql）
 - `idx_operation_logs_user_id` - 用户ID索引
 - `idx_operation_logs_created_at` - 创建时间索引
 - `idx_operation_logs_resource_type` - 资源类型索引
@@ -128,7 +128,7 @@
 
 ### 6. 标签表 (tags)
 
-#### 基础索引（init_starter.sql）
+#### 基础索引（init_sigan.sql）
 - `idx_tags_tag_type` - 标签类型索引
 - `idx_tags_parent_id` - 父标签ID索引
 - `idx_tags_status` - 状态索引
@@ -147,7 +147,7 @@
 
 ### 7. 审批流程表 (approval_processes)
 
-#### 基础索引（init_starter.sql）
+#### 基础索引（init_sigan.sql）
 - `idx_approval_processes_process_key` - 流程标识索引
 - `idx_approval_processes_status` - 状态索引
 
@@ -162,7 +162,7 @@
 
 ### 8. 系统配置表 (system_configs)
 
-#### 基础索引（init_starter.sql）
+#### 基础索引（init_sigan.sql）
 - `idx_system_configs_config_key` - 配置键索引（唯一）
 - `idx_system_configs_status` - 状态索引
 
@@ -177,7 +177,7 @@
 
 ## 📊 索引统计
 
-### 新增基础索引（init_starter.sql）
+### 新增基础索引（init_sigan.sql）
 - `idx_users_org_code` - 用户第三级组织索引
 - `idx_users_org_code_1` - 用户第二级组织索引
 - `idx_users_org_code_2` - 用户第一级组织索引
@@ -215,8 +215,8 @@
 
 ```bash
 # 1. 执行基础初始化脚本（包含基础索引）
-psql -U xrsigan -d xrsigan -f docs/db/postgresql/init_starter.sql
-# 如果需要 MySQL 支持，请执行 docs/db/mysql/init_starter.sql
+psql -U xrsigan -d xrsigan -f docs/db/postgresql/init_sigan.sql
+# 如果需要 MySQL 支持，请执行 docs/db/mysql/init_sigan.sql
 
 # 2. 执行索引优化脚本（添加优化索引）
 psql -U xrsigan -d xrsigan -f docs/db/indexes_optimization.sql
@@ -225,7 +225,7 @@ psql -U xrsigan -d xrsigan -f docs/db/indexes_optimization.sql
 ### 2. 现有项目升级
 
 ```bash
-# 仅执行索引优化脚本（基础索引已在 init_starter.sql 中）
+# 仅执行索引优化脚本（基础索引已在 init_sigan.sql 中）
 psql -U xrsigan -d xrsigan -f docs/db/indexes_optimization.sql
 ```
 

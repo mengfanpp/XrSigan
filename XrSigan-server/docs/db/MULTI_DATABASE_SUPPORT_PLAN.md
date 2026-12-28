@@ -93,13 +93,13 @@ src/main/resources/
 ```
 docs/db/
 ├── postgresql/
-│   ├── init_starter.sql              # PostgreSQL 初始化脚本
-│   ├── init_starter_roles_data.sql   # PostgreSQL 角色数据
+│   ├── init_sigan.sql              # PostgreSQL 初始化脚本
+│   ├── init_sigan_roles_data.sql   # PostgreSQL 角色数据
 │   ├── indexes_optimization.sql      # PostgreSQL 索引优化
 │   └── migration_unify_status.sql   # PostgreSQL 迁移脚本
 ├── mysql/
-│   ├── init_starter.sql              # MySQL 初始化脚本
-│   ├── init_starter_roles_data.sql   # MySQL 角色数据
+│   ├── init_sigan.sql              # MySQL 初始化脚本
+│   ├── init_sigan_roles_data.sql   # MySQL 角色数据
 │   ├── indexes_optimization.sql      # MySQL 索引优化
 │   └── migration_unify_status.sql    # MySQL 迁移脚本
 └── common/
@@ -133,7 +133,7 @@ spring:
     driver-class-name: org.postgresql.Driver
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:xrsigan}
     username: ${DB_USERNAME:xrsigan}
-    password: ${DB_PASSWORD:starter_password}
+    password: ${DB_PASSWORD:sigan_password}
   
   jpa:
     properties:
@@ -150,7 +150,7 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:xrsigan}?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
     username: ${DB_USERNAME:xrsigan}
-    password: ${DB_PASSWORD:starter_password}
+    password: ${DB_PASSWORD:sigan_password}
   
   jpa:
     properties:
@@ -192,7 +192,7 @@ spring:
 
 #### 2.1 PostgreSQL 脚本（保持现有）
 
-**文件**: `docs/db/postgresql/init_starter.sql`
+**文件**: `docs/db/postgresql/init_sigan.sql`
 
 ```sql
 -- PostgreSQL 特定语法
@@ -206,7 +206,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 #### 2.2 MySQL 脚本（新建）
 
-**文件**: `docs/db/mysql/init_starter.sql`
+**文件**: `docs/db/mysql/init_sigan.sql`
 
 ```sql
 -- MySQL 特定语法
@@ -279,10 +279,10 @@ Optional<User> findByEmail(@Param("email") String email);
 
 #### 3.3 创建数据库工具类（可选）
 
-**文件**: `src/main/java/com/appsbj/starter/util/DatabaseUtil.java`
+**文件**: `src/main/java/com/appsbj/sigan/util/DatabaseUtil.java`
 
 ```java
-package com.appsbj.starter.util;
+package com.appsbj.sigan.util;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -387,8 +387,8 @@ class UserRepositoryTest {
 ### 步骤 2：SQL 脚本迁移（2-3天）
 
 1. ⬜ 创建 `docs/db/mysql/` 目录
-2. ⬜ 转换 `init_starter.sql` 为 MySQL 版本
-3. ⬜ 转换 `init_starter_roles_data.sql` 为 MySQL 版本
+2. ⬜ 转换 `init_sigan.sql` 为 MySQL 版本
+3. ⬜ 转换 `init_sigan_roles_data.sql` 为 MySQL 版本
 4. ⬜ 转换 `indexes_optimization.sql` 为 MySQL 版本
 5. ⬜ 转换 `migration_unify_status.sql` 为 MySQL 版本
 6. ⬜ 测试 MySQL 脚本执行

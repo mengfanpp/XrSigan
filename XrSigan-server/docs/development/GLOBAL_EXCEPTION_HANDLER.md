@@ -12,7 +12,7 @@
 
 #### EntityNotFoundException（实体不存在异常）
 
-**文件**: `src/main/java/com/appsbj/starter/exception/EntityNotFoundException.java`
+**文件**: `src/main/java/com/appsbj/sigan/exception/EntityNotFoundException.java`
 
 ```java
 public class EntityNotFoundException extends RuntimeException {
@@ -26,7 +26,7 @@ public class EntityNotFoundException extends RuntimeException {
 
 #### ValidationException（验证异常）
 
-**文件**: `src/main/java/com/appsbj/starter/exception/ValidationException.java`
+**文件**: `src/main/java/com/appsbj/sigan/exception/ValidationException.java`
 
 ```java
 public class ValidationException extends RuntimeException {
@@ -42,7 +42,7 @@ public class ValidationException extends RuntimeException {
 
 ### 2. 全局异常处理器
 
-**文件**: `src/main/java/com/appsbj/starter/exception/GlobalExceptionHandler.java`
+**文件**: `src/main/java/com/appsbj/sigan/exception/GlobalExceptionHandler.java`
 
 #### 功能特性
 

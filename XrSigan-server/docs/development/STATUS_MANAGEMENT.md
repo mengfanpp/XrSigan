@@ -22,7 +22,7 @@
 
 ### BaseObj.java - 统一状态常量
 
-**文件**: `src/main/java/com/appsbj/starter/entity/BaseObj.java`
+**文件**: `src/main/java/com/appsbj/sigan/entity/BaseObj.java`
 
 **修改内容**:
 ```java
@@ -115,10 +115,10 @@ public void deleteById(ID id) {
 
 #### 1. 创建StatusManageable接口
 
-**文件**: `src/main/java/com/appsbj/starter/entity/StatusManageable.java`
+**文件**: `src/main/java/com/appsbj/sigan/entity/StatusManageable.java`
 
 ```java
-package com.appsbj.starter.entity;
+package com.appsbj.sigan.entity;
 
 /**
  * 状态管理接口
@@ -203,7 +203,7 @@ public interface StatusManageable {
 
 #### 2. BaseObj实现StatusManageable接口
 
-**文件**: `src/main/java/com/appsbj/starter/entity/BaseObj.java`
+**文件**: `src/main/java/com/appsbj/sigan/entity/BaseObj.java`
 
 ```java
 @MappedSuperclass
@@ -216,7 +216,7 @@ public abstract class BaseObj implements StatusManageable {
 
 #### 3. BaseServiceImpl使用泛型约束
 
-**文件**: `src/main/java/com/appsbj/starter/service/impl/BaseServiceImpl.java`
+**文件**: `src/main/java/com/appsbj/sigan/service/impl/BaseServiceImpl.java`
 
 ```java
 public abstract class BaseServiceImpl<T extends BaseObj & StatusManageable, ID, R extends JpaRepository<T, ID>> 
@@ -291,7 +291,7 @@ T extends BaseObj & StatusManageable
 
 ### 1. User.java - 更新状态方法
 
-**文件**: `src/main/java/com/appsbj/starter/entity/User.java`
+**文件**: `src/main/java/com/appsbj/sigan/entity/User.java`
 
 **修改内容**:
 ```java
@@ -315,7 +315,7 @@ public void disable() {
 
 ### 2. UserServiceImpl.java - 更新登录检查
 
-**文件**: `src/main/java/com/appsbj/starter/service/impl/UserServiceImpl.java`
+**文件**: `src/main/java/com/appsbj/sigan/service/impl/UserServiceImpl.java`
 
 **修改内容**:
 ```java
@@ -330,7 +330,7 @@ boolean isDisabled = user.getStatus() == null || user.getStatus() != BaseObj.ENA
 
 ### 3. PermissionService.java - 更新权限检查
 
-**文件**: `src/main/java/com/appsbj/starter/service/PermissionService.java`
+**文件**: `src/main/java/com/appsbj/sigan/service/PermissionService.java`
 
 **修改内容**:
 ```java
@@ -347,7 +347,7 @@ if (user.getStatus() == null || user.getStatus() != BaseObj.ENABLED) {
 
 ### 4. 数据库初始化脚本
 
-**文件**: `docs/db/postgresql/init_starter.sql` 和 `docs/db/mysql/init_starter.sql`
+**文件**: `docs/db/postgresql/init_sigan.sql` 和 `docs/db/mysql/init_sigan.sql`
 
 **修改内容**:
 ```sql

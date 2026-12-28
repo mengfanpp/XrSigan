@@ -2,7 +2,7 @@
 <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
              xmlns:flowable="http://flowable.org/bpmn"
-             targetNamespace="http://starter/flows">
+             targetNamespace="http://sigan/flows">
 
   <process id="DEFAULT_FLOW" name="默认审批流程" isExecutable="true">
     <startEvent id="start" name="开始"/>

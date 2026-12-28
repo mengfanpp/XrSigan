@@ -17,7 +17,7 @@
 ### users（系统用户）
 
 登录账号与人员档案。当前字段：`id`、`username`、`password`（哈希，禁止复述）、`email`、`real_name`、`phone`、`gender`（0 女 / 1 男）、`position`、`org_code`、`org_code_1`、`org_code_2`、`is_super_admin`、`password_changed_at`、`status`、`created_at`、`updated_at`。  
-以本字典和现行 DDL（`init_starter.sql`）为准；历史分析文档若未写 `gender`，不代表当前表没有该字段。  
+以本字典和现行 DDL（`init_sigan.sql`）为准；历史分析文档若未写 `gender`，不代表当前表没有该字段。  
 关联：`user_roles.user_id` → `users.id`；`organizations` 通过 `org_code` 关联。
 
 ### roles / permissions / user_roles / role_permissions

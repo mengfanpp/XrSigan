@@ -84,8 +84,8 @@ login:
 
 logging:
   level:
-    com.appsbj.starter: INFO
-    com.appsbj.starter.controller: INFO
+    com.appsbj.sigan: INFO
+    com.appsbj.sigan.controller: INFO
     org.springframework.security: WARN
     org.hibernate.SQL: WARN
     org.hibernate.type.descriptor.sql.BasicBinder: WARN
@@ -107,7 +107,7 @@ springdoc:
     path: /swagger-ui.html
     enabled: false
   show-actuator: false
-  packages-to-scan: com.appsbj.starter.controller.api
+  packages-to-scan: com.appsbj.sigan.controller.api
 
 app:
   admin:

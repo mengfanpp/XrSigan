@@ -29,7 +29,7 @@ app:
 
 ### 2. 执行数据库脚本
 
-在已执行 `init_starter.sql` 的基础上，额外执行 CMS 模块脚本：
+在已执行 `init_sigan.sql` 的基础上，额外执行 CMS 模块脚本：
 
 ```bash
 # PostgreSQL
@@ -67,4 +67,4 @@ mysql -u xrsigan -p xrsigan < docs/db/mysql/drop_cms_tables.sql
 | `docs/db/mysql/drop_cms_tables.sql` | MySQL 删除 CMS 相关表 |
 | `docs/db/postgresql/drop_cms_tables.sql` | PostgreSQL 删除 CMS 相关表 |
 | `docs/features/CMS.md` | 功能说明与页面清单 |
-| `src/main/java/com/appsbj/starter/cms/` | CMS 模块 Java 实现 |
+| `src/main/java/com/appsbj/sigan/cms/` | CMS 模块 Java 实现 |

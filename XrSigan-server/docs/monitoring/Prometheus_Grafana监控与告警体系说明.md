@@ -178,7 +178,7 @@ management:
       prometheus:
         enabled: true
     tags:
-      application: ${spring.application.name:web-starter}
+      application: ${spring.application.name:web-sigan}
       environment: ${spring.profiles.active:dev}
 ```
 
@@ -315,12 +315,12 @@ global:
 
 scrape_configs:
   # 监控 XrSigan 应用
-  - job_name: 'web-starter'
+  - job_name: 'web-sigan'
     metrics_path: '/actuator/prometheus'
     static_configs:
       - targets: ['localhost:8086']  # 替换为实际应用地址
         labels:
-          app: 'web-starter'
+          app: 'web-sigan'
           env: 'prod'
 ```
 
@@ -387,8 +387,8 @@ histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[5m])) by (
 #### 数据库连接池使用率
 
 ```promql
-hikaricp_connections_active{application="web-starter"} / 
-hikaricp_connections_max{application="web-starter"} * 100
+hikaricp_connections_active{application="web-sigan"} / 
+hikaricp_connections_max{application="web-sigan"} * 100
 ```
 
 #### 错误率
@@ -421,7 +421,7 @@ Grafana 提供了丰富的社区仪表盘模板，可以直接导入：
 
 ```yaml
 groups:
-  - name: web-starter-alerts
+  - name: web-sigan-alerts
     rules:
       # 内存使用率告警
       - alert: HighMemoryUsage

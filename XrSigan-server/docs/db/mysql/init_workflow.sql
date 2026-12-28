@@ -2,7 +2,7 @@
 -- 流程管理模块数据库脚本（MySQL）
 -- ============================================
 -- 仅在 app.workflow.enabled=true 时需要执行。
--- 前置条件：已执行 init_starter.sql（用户、角色等基础表）。
+-- 前置条件：已执行 init_sigan.sql（用户、角色等基础表）。
 -- 用法：mysql -u xrsigan -p xrsigan < docs/db/mysql/init_workflow.sql
 -- ============================================
 

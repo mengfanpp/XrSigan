@@ -117,7 +117,7 @@ CREATE INDEX idx_api_keys_status ON api_keys(status);
 ### 2. 创建实体类
 
 ```java
-package com.appsbj.starter.entity;
+package com.appsbj.sigan.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
@@ -172,9 +172,9 @@ public class ApiKey extends BaseObj {
 ### 3. 创建 Repository
 
 ```java
-package com.appsbj.starter.repository;
+package com.appsbj.sigan.repository;
 
-import com.appsbj.starter.entity.ApiKey;
+import com.appsbj.sigan.entity.ApiKey;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.Optional;
@@ -191,10 +191,10 @@ public interface ApiKeyRepository extends JpaRepository<ApiKey, UUID> {
 ### 4. 创建 API_KEY 认证过滤器
 
 ```java
-package com.appsbj.starter.config;
+package com.appsbj.sigan.config;
 
-import com.appsbj.starter.entity.ApiKey;
-import com.appsbj.starter.repository.ApiKeyRepository;
+import com.appsbj.sigan.entity.ApiKey;
+import com.appsbj.sigan.repository.ApiKeyRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -363,10 +363,10 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {
 ### 6. 创建 API_KEY 管理服务
 
 ```java
-package com.appsbj.starter.service;
+package com.appsbj.sigan.service;
 
-import com.appsbj.starter.entity.ApiKey;
-import com.appsbj.starter.repository.ApiKeyRepository;
+import com.appsbj.sigan.entity.ApiKey;
+import com.appsbj.sigan.repository.ApiKeyRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -459,11 +459,11 @@ public class ApiKeyService {
 ### 7. 创建管理 Controller（可选）
 
 ```java
-package com.appsbj.starter.controller.admin;
+package com.appsbj.sigan.controller.admin;
 
-import com.appsbj.starter.dto.ApiResponse;
-import com.appsbj.starter.entity.ApiKey;
-import com.appsbj.starter.service.ApiKeyService;
+import com.appsbj.sigan.dto.ApiResponse;
+import com.appsbj.sigan.entity.ApiKey;
+import com.appsbj.sigan.service.ApiKeyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;

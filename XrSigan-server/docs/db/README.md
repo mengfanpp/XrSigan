@@ -5,11 +5,11 @@
 ```
 docs/db/
 ├── mysql/
-│   ├── init_starter.sql          # MySQL 基础初始化（不含流程管理）
+│   ├── init_sigan.sql          # MySQL 基础初始化（不含流程管理）
 │   ├── init_workflow.sql         # MySQL 流程管理模块（可选）
 │   └── drop_workflow_tables.sql  # MySQL 删除流程相关表
 ├── postgresql/
-│   ├── init_starter.sql          # PostgreSQL 基础初始化（不含流程管理）
+│   ├── init_sigan.sql          # PostgreSQL 基础初始化（不含流程管理）
 │   ├── init_workflow.sql         # PostgreSQL 流程管理模块（可选）
 │   └── drop_workflow_tables.sql  # PostgreSQL 删除流程相关表
 ├── SCHEMA.md                     # 数据字典（供 AI 知识库检索：表/字段/关系）
@@ -25,8 +25,8 @@ docs/db/
 
 | 数据库 | 脚本路径 | 说明 |
 | --- | --- | --- |
-| PostgreSQL | `docs/db/postgresql/init_starter.sql` | 基础表、索引、触发器、初始数据（**不含**流程管理） |
-| MySQL | `docs/db/mysql/init_starter.sql` | 使用 `CHAR(36)` 存储 UUID，语法适配 MySQL 8.0+ |
+| PostgreSQL | `docs/db/postgresql/init_sigan.sql` | 基础表、索引、触发器、初始数据（**不含**流程管理） |
+| MySQL | `docs/db/mysql/init_sigan.sql` | 使用 `CHAR(36)` 存储 UUID，语法适配 MySQL 8.0+ |
 
 ### 流程管理（可选）
 
@@ -36,10 +36,10 @@ docs/db/
 
 ```bash
 # PostgreSQL 基础库
-psql -U xrsigan -d xrsigan -f docs/db/postgresql/init_starter.sql
+psql -U xrsigan -d xrsigan -f docs/db/postgresql/init_sigan.sql
 
 # MySQL 基础库
-mysql -u xrsigan -p xrsigan < docs/db/mysql/init_starter.sql
+mysql -u xrsigan -p xrsigan < docs/db/mysql/init_sigan.sql
 
 # 启用流程管理时追加（任选数据库）
 psql -U xrsigan -d xrsigan -f docs/db/postgresql/init_workflow.sql

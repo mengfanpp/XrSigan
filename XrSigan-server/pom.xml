@@ -5,8 +5,8 @@
          http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.starter</groupId>
-    <artifactId>web-starter</artifactId>
+    <groupId>com.appsbj</groupId>
+    <artifactId>web-sigan</artifactId>
     <version>2.0.0</version>
     <packaging>jar</packaging>
 
@@ -22,17 +22,17 @@
         <mysql.version>8.0.33</mysql.version>
         <jwt.version>0.12.3</jwt.version>
         <!-- XrSigan-core 各模块版本；先在本机 mvn install -->
-        <starter.lib.version>2.0.0</starter.lib.version>
-        <starter.lib.security.api.version>2.0.0</starter.lib.security.api.version>
-        <starter.lib.workflow.version>2.0.0</starter.lib.workflow.version>
-        <starter.lib.web.version>2.0.0</starter.lib.web.version>
-        <starter.lib.system.version>2.0.0</starter.lib.system.version>
-        <starter.lib.security.version>2.0.0</starter.lib.security.version>
-        <starter.lib.util.redis.version>2.0.0</starter.lib.util.redis.version>
-        <starter.lib.user.version>2.0.0</starter.lib.user.version>
+        <sigan.lib.version>2.0.0</sigan.lib.version>
+        <sigan.lib.security.api.version>2.0.0</sigan.lib.security.api.version>
+        <sigan.lib.workflow.version>2.0.0</sigan.lib.workflow.version>
+        <sigan.lib.web.version>2.0.0</sigan.lib.web.version>
+        <sigan.lib.system.version>2.0.0</sigan.lib.system.version>
+        <sigan.lib.security.version>2.0.0</sigan.lib.security.version>
+        <sigan.lib.util.redis.version>2.0.0</sigan.lib.util.redis.version>
+        <sigan.lib.user.version>2.0.0</sigan.lib.user.version>
 
         <aliyun.oss.version>3.18.1</aliyun.oss.version>
-        <!-- Spring AI 2.1.x ↔ Boot 4.2.x；与 starter-lib 2.0.0 同号不同物 -->
+        <!-- Spring AI 2.1.x ↔ Boot 4.2.x；与 sigan-lib 2.0.0 同号不同物 -->
         <spring-ai.version>2.1.1</spring-ai.version>
     </properties>
 
@@ -86,78 +86,78 @@
     <!-- XrSigan-core modules -->
     <dependency>
         <groupId>com.appsbj</groupId>
-        <artifactId>starter-base</artifactId>
-        <version>${starter.lib.version}</version>
+        <artifactId>sigan-base</artifactId>
+        <version>${sigan.lib.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>
-        <artifactId>starter-security-api</artifactId>
-        <version>${starter.lib.security.api.version}</version>
+        <artifactId>sigan-security-api</artifactId>
+        <version>${sigan.lib.security.api.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>
-        <artifactId>starter-security</artifactId>
-        <version>${starter.lib.security.version}</version>
+        <artifactId>sigan-security</artifactId>
+        <version>${sigan.lib.security.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>
-        <artifactId>starter-user-api</artifactId>
-        <version>${starter.lib.version}</version>
+        <artifactId>sigan-user-api</artifactId>
+        <version>${sigan.lib.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>
-        <artifactId>starter-user</artifactId>
-        <version>${starter.lib.user.version}</version>
+        <artifactId>sigan-user</artifactId>
+        <version>${sigan.lib.user.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>
-        <artifactId>starter-workflow</artifactId>
-        <version>${starter.lib.workflow.version}</version>
+        <artifactId>sigan-workflow</artifactId>
+        <version>${sigan.lib.workflow.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>
-        <artifactId>starter-system</artifactId>
-        <version>${starter.lib.system.version}</version>
+        <artifactId>sigan-system</artifactId>
+        <version>${sigan.lib.system.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>
-        <artifactId>starter-util-core</artifactId>
-        <version>${starter.lib.version}</version>
+        <artifactId>sigan-util-core</artifactId>
+        <version>${sigan.lib.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>
-        <artifactId>starter-util-http</artifactId>
-        <version>${starter.lib.version}</version>
+        <artifactId>sigan-util-http</artifactId>
+        <version>${sigan.lib.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>
-        <artifactId>starter-util-xml</artifactId>
-        <version>${starter.lib.version}</version>
+        <artifactId>sigan-util-xml</artifactId>
+        <version>${sigan.lib.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>
-        <artifactId>starter-util-json</artifactId>
-        <version>${starter.lib.version}</version>
+        <artifactId>sigan-util-json</artifactId>
+        <version>${sigan.lib.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>
-        <artifactId>starter-util-redis</artifactId>
-        <version>${starter.lib.util.redis.version}</version>
+        <artifactId>sigan-util-redis</artifactId>
+        <version>${sigan.lib.util.redis.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>
-        <artifactId>starter-util-mail</artifactId>
-        <version>${starter.lib.version}</version>
+        <artifactId>sigan-util-mail</artifactId>
+        <version>${sigan.lib.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>
-        <artifactId>starter-util-encrypt</artifactId>
-        <version>${starter.lib.version}</version>
+        <artifactId>sigan-util-encrypt</artifactId>
+        <version>${sigan.lib.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>
-        <artifactId>starter-web</artifactId>
-        <version>${starter.lib.web.version}</version>
+        <artifactId>sigan-web</artifactId>
+        <version>${sigan.lib.web.version}</version>
     </dependency>
 
     <!-- Flowable BPMN (process engine) -->
@@ -396,7 +396,7 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <mainClass>com.appsbj.starter.XrSiganApplication</mainClass>
+                    <mainClass>com.appsbj.sigan.XrSiganApplication</mainClass>
                 </configuration>
             </plugin>
 

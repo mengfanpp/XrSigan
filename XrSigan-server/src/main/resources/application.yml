@@ -108,8 +108,8 @@ login:
 # 日志配置（本地写到项目 logs/）
 logging:
   level:
-    com.appsbj.starter: INFO
-    com.appsbj.starter.controller: DEBUG
+    com.appsbj.sigan: INFO
+    com.appsbj.sigan.controller: DEBUG
     org.springframework.security: WARN
     org.hibernate.SQL: WARN
     org.hibernate.type.descriptor.sql.BasicBinder: WARN
@@ -136,7 +136,7 @@ springdoc:
     try-it-out-enabled: true
     filter: true
   show-actuator: false
-  packages-to-scan: com.appsbj.starter.controller.api
+  packages-to-scan: com.appsbj.sigan.controller.api
 
 # 自定义配置
 app:
@@ -263,7 +263,7 @@ spring:
 
 logging:
   level:
-    com.appsbj.starter: DEBUG
+    com.appsbj.sigan: DEBUG
     org.springframework.web: INFO
     # Hibernate SQL日志控制：设置为 DEBUG 可查看SQL语句，设置为 WARN/ERROR 则不显示
     org.hibernate.SQL: WARN

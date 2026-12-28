@@ -22,10 +22,10 @@ cd ../XrSigan-console && npm ci && npm run build
 
 ```bash
 # PostgreSQL
-psql -U xrsigan -d xrsigan -f docs/db/postgresql/init_starter.sql
+psql -U xrsigan -d xrsigan -f docs/db/postgresql/init_sigan.sql
 
 # MySQL
-mysql -u xrsigan -p xrsigan < docs/db/mysql/init_starter.sql
+mysql -u xrsigan -p xrsigan < docs/db/mysql/init_sigan.sql
 ```
 
 本地演示账号：`admin` / `aaaaaa`。生产环境请立即修改。

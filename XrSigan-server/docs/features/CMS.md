@@ -95,9 +95,9 @@ git checkout -b client-xxx-website
 
 ## 代码位置
 
-- 领域层：`com.appsbj.starter.cms.*`（entity / repository / service）
-- 门户路径：`com.appsbj.starter.cms.config.PortalPathProperties`
-- CMS 菜单权限：`com.appsbj.starter.cms.config.CmsMenuPermissionContributor`（从 `PermissionConfig` 自动发现 `cms-*` 资源，无需改 lib）
+- 领域层：`com.appsbj.sigan.cms.*`（entity / repository / service）
+- 门户路径：`com.appsbj.sigan.cms.config.PortalPathProperties`
+- CMS 菜单权限：`com.appsbj.sigan.cms.config.CmsMenuPermissionContributor`（从 `PermissionConfig` 自动发现 `cms-*` 资源，无需改 lib）
 - 操作日志排除路径：`PortalInterceptorExcludePathContributor` + `app.portal.operation-log-exclude-patterns`（可选）
 - 后台控制器：`controller.admin.cms`
 - 前台控制器：`controller.portal`
