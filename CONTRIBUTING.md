@@ -15,10 +15,12 @@
 git clone https://github.com/mengfanpp/XrSigan-core.git
 git clone https://github.com/mengfanpp/XrSigan.git
 
-cd XrSigan-core && mvn -DskipTests install
+cd XrSigan-core && mvn test install
 cd ../XrSigan/XrSigan-server && mvn -DskipTests package
 cd ../XrSigan-console && npm ci && npm run build
 ```
+
+GitHub Actions 会按同样顺序构建两仓。两个仓仍为 Private 时，产品仓 workflow 需要仓库密钥 `XRSIGAN_CORE_READ_TOKEN` 才能检出 `XrSigan-core`；两仓改为 Public 后，默认 `GITHUB_TOKEN` 即可。
 
 本地开发默认后端 `8088`，管理端 `http://localhost:5173/console/`。
 

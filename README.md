@@ -28,7 +28,7 @@ XrSigan-console/   管理端 SPA，部署路径 /console/
 git clone https://github.com/mengfanpp/XrSigan-core.git
 git clone https://github.com/mengfanpp/XrSigan.git
 
-cd XrSigan-core && mvn -DskipTests install
+cd XrSigan-core && mvn test install
 cd ../XrSigan/XrSigan-server && mvn -DskipTests package
 cd ../XrSigan-console && npm ci && npm run build
 ```

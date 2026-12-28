@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout product
+        uses: actions/checkout@v4
+        with:
+          path: XrSigan
+
+      # Private sibling repos cannot be read with the default GITHUB_TOKEN.
+      # After both repos are Public, github.token is enough. Until then, add a
+      # fine-grained PAT as the XRSIGAN_CORE_READ_TOKEN secret.
+      - name: Checkout core
+        uses: actions/checkout@v4
+        with:
+          repository: mengfanpp/XrSigan-core
+          path: XrSigan-core
+          token: ${{ secrets.XRSIGAN_CORE_READ_TOKEN || github.token }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: XrSigan/XrSigan-console/package-lock.json
+
+      - name: Install core
+        working-directory: XrSigan-core
+        run: mvn -B test install
+
+      - name: Package server
+        working-directory: XrSigan/XrSigan-server
+        run: mvn -B -DskipTests package
+
+      - name: Build console
+        working-directory: XrSigan/XrSigan-console
+        run: |
+          npm ci
+          npm run build

@@ -9,7 +9,7 @@ XrSigan 后端：`/api/v1/**` REST API，以及可选的 Thymeleaf 官网门户�
 先安装 [XrSigan-core](https://github.com/mengfanpp/XrSigan-core)：
 
 ```bash
-cd ../../XrSigan-core && mvn -DskipTests install
+cd ../../XrSigan-core && mvn test install
 cd ../XrSigan/XrSigan-server && mvn -DskipTests package
 ```
 
