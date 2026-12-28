@@ -1,0 +1,66 @@
+# XrSigan
+
+XrSigan 是一套 Spring Boot 管理端底座：REST API、Vue 管理端，以及可选的官网 CMS 与工作流。
+
+`Xr` 取自「祥瑞广泽」，`Sigan` 取自《诗经·小雅·斯干》，寓意先立基础，再建设业务。
+
+本仓库是社区版，使用 Apache-2.0 许可证。
+
+## 仓库
+
+| 仓库 | 内容 |
+|------|------|
+| [XrSigan-core](https://github.com/mengfanpp/XrSigan-core) | 公共 Java 库 |
+| [XrSigan](https://github.com/mengfanpp/XrSigan) | 本仓库：`XrSigan-server` + `XrSigan-console` |
+
+## 目录
+
+```
+XrSigan-server/    后端：/api/v1/** 与官网门户
+XrSigan-console/   管理端 SPA，部署路径 /console/
+```
+
+## 源码构建
+
+需要 JDK 17+、Maven 3.8+、Node.js 20.19+。
+
+```bash
+git clone https://github.com/mengfanpp/XrSigan-core.git
+git clone https://github.com/mengfanpp/XrSigan.git
+
+cd XrSigan-core && mvn -DskipTests install
+cd ../XrSigan/XrSigan-server && mvn -DskipTests package
+cd ../XrSigan-console && npm ci && npm run build
+```
+
+本地开发时，先启动数据库与 Redis，再启动 server（默认 `8088`）和 console（`npm run dev`，访问 `http://localhost:5173/console/`）。
+
+默认演示账号仅用于本地开发：`admin` / `aaaaaa`。生产环境请立即修改。
+
+## Docker Compose
+
+两个仓库并列放置后：
+
+```bash
+cd XrSigan
+docker compose up --build
+```
+
+浏览器打开 `http://localhost:8080/console/`。
+
+CMS 默认关闭，此时 `/` 会跳转到管理端。启用 CMS 后，官网由 `XrSigan-server` 提供。
+
+## 默认开关
+
+| 配置 | 默认 |
+|------|------|
+| `app.cms.enabled` | `false` |
+| `app.workflow.enabled` | `false` |
+| `app.ai.enabled` | `false` |
+| `spring.ai.model.chat` | `none` |
+
+启用 AI 时再配置模型与 API Key。未配置时服务仍可启动。
+
+## 许可证
+
+Apache License 2.0。管理端富文本编辑器 TinyMCE 以 GPL 方式自托管，见 `XrSigan-console` 依赖声明。

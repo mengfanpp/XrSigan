@@ -1,0 +1,6 @@
+-- ============================================
+-- 删除 AI 助手会话表（可选清理）
+-- ============================================
+
+DROP TABLE IF EXISTS ai_chat_messages;
+DROP TABLE IF EXISTS ai_chat_conversations;

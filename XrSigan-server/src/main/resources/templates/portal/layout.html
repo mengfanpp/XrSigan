@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:fragment="layout (content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${seoTitle != null ? seoTitle : site.siteName}">企业官网</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="keywords" th:content="${seoKeywords}">
+    <meta name="description" th:content="${seoDescription}">
+    <meta th:if="${site.seoAuthor != null and site.seoAuthor != ''}" name="author" th:content="${site.seoAuthor}">
+    <meta name="robots" th:content="${site.resolveRobotsContent(noIndex == true)}">
+    <meta http-equiv="content-language" th:content="${site.resolveContentLanguage()}">
+
+    <!-- Open Graph Meta Tags（社交媒体分享优化） -->
+    <meta property="og:title" th:content="${seoTitle}">
+    <meta property="og:description" th:content="${seoDescription}">
+    <meta th:if="${ogImage != null and ogImage != ''}" property="og:image" th:content="${ogImage}">
+
+    <!-- 站长验证 -->
+    <meta th:if="${site.baiduSiteVerification != null and site.baiduSiteVerification != ''}"
+          name="baidu-site-verification" th:content="${site.baiduSiteVerification}">
+    <meta th:if="${site.so360SiteVerification != null and site.so360SiteVerification != ''}"
+          name="360-site-verification" th:content="${site.so360SiteVerification}">
+
+    <!-- Google Analytics -->
+    <th:block th:if="${site.googleAnalyticsId != null and site.googleAnalyticsId != ''}">
+        <script async th:src="'https://www.googletagmanager.com/gtag/js?id=' + ${site.googleAnalyticsId}"></script>
+        <script th:inline="javascript">
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', /*[[${site.googleAnalyticsId}]]*/ '');
+        </script>
+    </th:block>
+
+    <!-- 百度统计 / 其他第三方统计代码 -->
+    <th:block th:if="${site.analyticsCode != null and site.analyticsCode != ''}" th:utext="${site.analyticsCode}"></th:block>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .portal-content h2 { font-size: 1.25rem; font-weight: 600; margin: 1.25rem 0 0.75rem; color: #1e3a5f; }
+        .portal-content p { margin-bottom: 0.75rem; line-height: 1.75; color: #374151; }
+        .portal-content ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+        .portal-content li { margin-bottom: 0.35rem; }
+        .hero-gradient { background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 50%, #172554 100%); }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+<header class="bg-white shadow-sm sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4">
+        <div class="flex items-center justify-between h-16">
+            <a th:href="${portalPaths.path('/')}" class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-700 flex items-center justify-center text-white font-bold text-lg"
+                     th:text="${#strings.substring(site.siteName,0,1)}">示</div>
+                <div>
+                    <div class="font-bold text-gray-900 text-lg leading-tight" th:text="${site.siteName}">示例科技</div>
+                    <div class="text-xs text-gray-500 hidden sm:block" th:text="${site.slogan}">企业 slogan</div>
+                </div>
+            </a>
+            <nav class="hidden md:flex items-center gap-1">
+                <th:block th:replace="~{portal/fragments/nav-menu :: desktop(items=${headerMenu})}"></th:block>
+            </nav>
+            <a href="/console/login" class="hidden md:inline-flex text-sm text-gray-500 hover:text-blue-700">管理入口</a>
+            <button id="mobile-nav-btn" type="button" class="md:hidden p-2 text-gray-600"><i class="fas fa-bars"></i></button>
+        </div>
+        <div id="mobile-nav" class="hidden md:hidden pb-3 border-t border-gray-100 px-1">
+            <th:block th:replace="~{portal/fragments/nav-menu :: mobile(items=${headerMenu}, depth=0)}"></th:block>
+        </div>
+    </div>
+</header>
+
+<main class="flex-1" th:insert="${content}">内容</main>
+
+<footer class="bg-slate-800 text-slate-300 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 py-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+                <h3 class="text-white font-semibold mb-3" th:text="${site.siteName}">公司名称</h3>
+                <p class="text-sm leading-relaxed" th:text="${site.slogan}">slogan</p>
+                <p class="text-sm mt-2" th:if="${site.contactPhone}">
+                    <i class="fas fa-phone mr-2"></i><span th:text="${site.contactPhone}"></span>
+                </p>
+            </div>
+            <div>
+                <h3 class="text-white font-semibold mb-3">快速链接</h3>
+        <ul class="space-y-2 text-sm">
+                    <li th:each="item : ${footerMenu}">
+                        <a th:href="${item.url}" class="hover:text-white transition" th:text="${item.title}">链接</a>
+                        <ul th:if="${item.hasChildren()}" class="mt-1 ml-3 space-y-1 text-slate-400">
+                            <li th:each="child : ${item.children}">
+                                <a th:href="${child.url}" class="hover:text-white transition" th:text="${child.title}">子链接</a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-white font-semibold mb-3">联系我们</h3>
+                <p class="text-sm" th:if="${site.contactEmail}"><i class="fas fa-envelope mr-2"></i><span th:text="${site.contactEmail}"></span></p>
+                <p class="text-sm mt-2" th:if="${site.contactAddress}"><i class="fas fa-map-marker-alt mr-2"></i><span th:text="${site.contactAddress}"></span></p>
+            </div>
+        </div>
+        <div class="border-t border-slate-700 mt-8 pt-6 text-center text-xs text-slate-400 space-y-1">
+            <p th:text="${site.buildCopyrightText()}">Copyright © 示例企业 2014-2025</p>
+            <p th:if="${site.icpNumber != null and site.icpNumber != ''}">
+                <a th:if="${site.icpLink != null and site.icpLink != ''}" th:href="${site.icpLink}" target="_blank" rel="noopener" class="hover:text-white" th:text="${site.icpNumber}">京ICP备 xxxx 号</a>
+                <span th:if="${site.icpLink == null or site.icpLink == ''}" th:text="${site.icpNumber}">京ICP备 xxxx 号</span>
+            </p>
+            <p th:if="${site.policeRecord != null and site.policeRecord != ''}">
+                <a th:if="${site.policeLink != null and site.policeLink != ''}" th:href="${site.policeLink}" target="_blank" rel="noopener" class="hover:text-white" th:text="${site.policeRecord}">公安备案</a>
+                <span th:if="${site.policeLink == null or site.policeLink == ''}" th:text="${site.policeRecord}">公安备案</span>
+            </p>
+        </div>
+    </div>
+</footer>
+<script>
+    document.getElementById('mobile-nav-btn')?.addEventListener('click', function() {
+        document.getElementById('mobile-nav').classList.toggle('hidden');
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://starter/flows">
+
+  <process id="DEFAULT_FLOW" name="默认审批流程" isExecutable="true">
+    <startEvent id="start" name="开始"/>
+    
+    <!-- 审批任务（支持循环，通过流程变量控制） -->
+    <!-- 候选组通过流程变量动态设置 -->
+    <userTask id="approveTask" name="审批任务" flowable:candidateGroups="${approverGroups}" />
+    <sequenceFlow id="s1" sourceRef="start" targetRef="approveTask"/>
+
+    <exclusiveGateway id="g1" name="是否通过？" />
+    <sequenceFlow id="s2" sourceRef="approveTask" targetRef="g1"/>
+
+    <!-- 如果拒绝，直接结束 -->
+    <endEvent id="rejectedEnd" name="拒绝"/>
+    <sequenceFlow id="s4" sourceRef="g1" targetRef="rejectedEnd">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == false}]]></conditionExpression>
+    </sequenceFlow>
+
+    <!-- 如果通过，检查是否还有下一个节点 -->
+    <exclusiveGateway id="g2" name="是否还有下一个节点？" />
+    <sequenceFlow id="s3" sourceRef="g1" targetRef="g2">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == true}]]></conditionExpression>
+    </sequenceFlow>
+
+    <!-- 如果还有下一个节点，循环回审批任务 -->
+    <sequenceFlow id="s5" sourceRef="g2" targetRef="approveTask">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${allNodesApproved != true}]]></conditionExpression>
+    </sequenceFlow>
+
+    <!-- 如果所有节点都已审批完成，结束流程 -->
+    <endEvent id="approvedEnd" name="通过"/>
+    <sequenceFlow id="s6" sourceRef="g2" targetRef="approvedEnd">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${allNodesApproved == true}]]></conditionExpression>
+    </sequenceFlow>
+  </process>
+</definitions>
+

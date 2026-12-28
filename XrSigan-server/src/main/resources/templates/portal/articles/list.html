@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:replace="~{portal/layout :: layout(~{::main})}">
+<main>
+    <section class="bg-white border-b border-gray-100">
+        <div class="max-w-6xl mx-auto px-4 py-10">
+            <h1 class="text-3xl font-bold text-gray-900 mb-6">资讯中心</h1>
+            <div class="flex flex-wrap gap-2 mb-8">
+                <a th:href="${portalPaths.path('/articles')}"
+                   th:class="${category == ''} ? 'px-4 py-2 rounded-lg text-sm bg-blue-700 text-white' : 'px-4 py-2 rounded-lg text-sm bg-gray-100 text-gray-700 hover:bg-gray-200'">全部</a>
+                <a th:href="${portalPaths.path('/articles?category=news')}"
+                   th:class="${category == 'news'} ? 'px-4 py-2 rounded-lg text-sm bg-blue-700 text-white' : 'px-4 py-2 rounded-lg text-sm bg-gray-100 text-gray-700 hover:bg-gray-200'">新闻</a>
+                <a th:href="${portalPaths.path('/articles?category=notice')}"
+                   th:class="${category == 'notice'} ? 'px-4 py-2 rounded-lg text-sm bg-blue-700 text-white' : 'px-4 py-2 rounded-lg text-sm bg-gray-100 text-gray-700 hover:bg-gray-200'">公告</a>
+                <a th:href="${portalPaths.path('/articles?category=article')}"
+                   th:class="${category == 'article'} ? 'px-4 py-2 rounded-lg text-sm bg-blue-700 text-white' : 'px-4 py-2 rounded-lg text-sm bg-gray-100 text-gray-700 hover:bg-gray-200'">文章</a>
+            </div>
+            <div class="space-y-4">
+                <article th:each="item : ${articles.content}" class="border border-gray-100 rounded-xl p-5 hover:shadow-sm transition">
+                    <a th:href="${portalPaths.path('/articles/' + item.slug)}" class="flex flex-col md:flex-row gap-4">
+                        <div th:if="${item.coverImageUrl != null and item.coverImageUrl != ''}" class="md:w-48 flex-shrink-0">
+                            <img th:src="${item.coverImageUrl}" th:alt="${item.title}" class="w-full h-32 object-cover rounded-lg"/>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xs text-blue-700 bg-blue-50 px-2 py-0.5 rounded" th:text="${item.resolveCategoryLabel()}">新闻</span>
+                                <span class="text-xs text-gray-400"
+                                      th:text="${item.publishedAt != null ? #temporals.format(item.publishedAt, 'yyyy-MM-dd') : ''}">日期</span>
+                            </div>
+                            <h2 class="text-lg font-semibold text-gray-900 mb-2 hover:text-blue-700" th:text="${item.title}">标题</h2>
+                            <p class="text-sm text-gray-600 line-clamp-2" th:text="${item.summary}">摘要</p>
+                        </div>
+                    </a>
+                </article>
+            </div>
+            <p th:if="${articles.content.isEmpty()}" class="text-center text-gray-500 py-12">暂无内容</p>
+        </div>
+    </section>
+</main>
+</html>

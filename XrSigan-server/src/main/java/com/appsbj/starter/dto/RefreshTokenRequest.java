@@ -1,0 +1,31 @@
+package com.appsbj.starter.dto;
+
+import jakarta.validation.constraints.NotBlank;
+
+/**
+ * 刷新Token请求DTO
+ * 
+ * @author XrSigan
+ * @version 1.0.0
+ */
+public class RefreshTokenRequest {
+    
+    @NotBlank(message = "Refresh Token不能为空")
+    private String refreshToken;
+    
+    public RefreshTokenRequest() {
+    }
+    
+    public RefreshTokenRequest(String refreshToken) {
+        this.refreshToken = refreshToken;
+    }
+    
+    public String getRefreshToken() {
+        return refreshToken;
+    }
+    
+    public void setRefreshToken(String refreshToken) {
+        this.refreshToken = refreshToken;
+    }
+}
+

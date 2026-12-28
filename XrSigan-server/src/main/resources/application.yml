@@ -1,0 +1,270 @@
+server:
+  port: 8088
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: xrsigan-server
+  config:
+    import:
+      - optional:classpath:db/postgresql/application-postgresql.yml
+      - optional:classpath:db/mysql/application-mysql.yml
+
+  profiles:
+    active: dev,mysql
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+        implicit-strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyJpaCompliantImpl
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+        naming:
+          physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    encoding: UTF-8
+    mode: HTML
+
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  # Spring AI：默认不装配 ChatModel（none）；开启 spike 时改为 openai 并配置 api-key
+  # 详见 docs/development/SPRING_AI_SPIKE.md、SPRING_AI_RAG_SPIKE.md
+  # 注意：OpenAI starter 默认还会装 speech/image 等，不需要的必须设为 none
+  ai:
+    model:
+      chat: none
+      embedding: none
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      # OpenAI 官方默认；通义兼容模式示例：https://dashscope.aliyuncs.com/compatible-mode/v1
+      base-url: ${SPRING_AI_OPENAI_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+      chat:
+        options:
+          model: ${SPRING_AI_OPENAI_CHAT_MODEL:qwen-plus}
+      embedding:
+        options:
+          model: ${SPRING_AI_OPENAI_EMBEDDING_MODEL:text-embedding-v3}
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# JWT配置（本地开发用；生产请用环境变量覆盖）
+jwt:
+  secret: ${JWT_SECRET:xrsigan-dev-only-change-me-please-use-a-long-secret}
+  expiration: 86400000
+  refresh-expiration: 604800000
+
+# Redis（本地）
+redis:
+  enabled: true
+  keyAlias: "XRSIGAN_DEV_"
+  main:
+    host: 127.0.0.1
+    port: 6379
+    password:
+    cluster: false
+    sentinel: false
+  sentinel:
+    masterName: mymaster
+
+login:
+  verification:
+    code-length: 6
+    expire-seconds: 300
+    redis-prefix: "login:code:"
+    fixed-code:
+
+# 日志配置（本地写到项目 logs/）
+logging:
+  level:
+    com.appsbj.starter: INFO
+    com.appsbj.starter.controller: DEBUG
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN
+    org.hibernate.orm.jdbc.bind: WARN
+    org.springframework.web: DEBUG
+    org.springframework.web.servlet.DispatcherServlet: DEBUG
+    org.springframework.boot: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/xrsigan-server.log
+
+# SpringDoc OpenAPI (Swagger) — 本地开启
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+    try-it-out-enabled: true
+    filter: true
+  show-actuator: false
+  packages-to-scan: com.appsbj.starter.controller.api
+
+# 自定义配置
+app:
+  admin:
+    console-public-url: ${CONSOLE_PUBLIC_URL:http://localhost:5173/console}
+  cors:
+    # 开发可用 *；生产改为具体域名，逗号分隔
+    allowed-origin-patterns: "*"
+    allow-credentials: true
+  cms:
+    # CMS / 官网门户（站点、菜单、文章、Banner 等），默认关闭
+    # 启用步骤见 docs/db/CMS_MODULE.md
+    enabled: false
+  security:
+    single-session:
+      kicked-login-url: /console/login?kicked=1
+    account-status:
+      disabled-login-url: /console/login?error=true&disabled=true
+  portal:
+    # 门户 URL 前缀：/ 表示官网在根路径（/about）；/portal 为旧版前缀
+    # 仅 app.cms.enabled=true 时生效；CMS 关闭时会强制 serves-home=false
+    base-path: /
+    # true：/ 由官网首页承接；false：/ 重定向到 app.home.redirect 或管理后台
+    serves-home: true
+    # 操作日志拦截器排除路径（可选；留空则按 base-path 自动生成）
+    # operation-log-exclude-patterns:
+    #   - /
+    #   - /about
+    #   - /page/**
+
+  # 根路径 / 重定向目标（仅 app.portal.serves-home=false 时生效）
+  home:
+    redirect: /console/
+
+  workflow:
+    # 流程管理模块（Flowable + 审批流程 + 待办任务），默认关闭
+    # 启用步骤见 docs/db/WORKFLOW_MODULE.md
+    enabled: false
+
+  # Spring AI spike（ChatClient + 本地 RAG）；默认关闭，不连远端模型
+  # 启用步骤见 docs/development/SPRING_AI_SPIKE.md、SPRING_AI_RAG_SPIKE.md
+  ai:
+    enabled: false
+    tools:
+      # 单次提问内 Tool 调用上限；超时毫秒
+      max-rounds: 8
+      timeout-ms: 15000
+    memory:
+      # 多轮上下文：token 滑窗、较早轮次摘要、跟进提问改写检索
+      max-prompt-tokens: 6000
+      max-prompt-messages: 20
+      summarize-enabled: true
+      summary-max-tokens: 400
+      summarize-min-tokens: 240
+      rewrite-query: true
+    rag:
+      enabled: true
+      store-path: ${user.home}/.xrsigan/ai-vector-store.json
+      top-k: 5
+      similarity-threshold: 0.45
+      # 启动只加载已有向量文件（每库一份，见 ~/.xrsigan/ai-vector-stores/）
+      # force-reindex 已废弃，保留仅兼容旧配置
+      force-reindex: false
+      # 内容变更后：async=小库后台重建 / prompt=弹窗确认 / off=不处理
+      auto-reindex: async
+      auto-reindex-max-bytes: 2097152
+      auto-reindex-max-library-files: 30
+      # 管理端上传知识文件目录（md/txt/pdf/doc/docx/xls/xlsx，重建时并入索引）
+      upload-dir: ${user.home}/.xrsigan/ai-knowledge-uploads
+      max-upload-bytes: 10485760
+      # 重建索引：Embedding HTTP 超时与分批写入
+      embed-timeout-ms: 180000
+      embed-batch-size: 24
+      # 启动时写入「默认知识库」目录（可在管理端按库覆盖）
+      extra-dirs:
+        - docs/db
+
+  upload:
+    storage: local          # 新上传默认：local | aliyun（历史文件按 storage_type 分别访问）
+    path: ${UPLOAD_ROOT:${user.home}/.xrsigan/uploads}
+    public-url-prefix: /files
+    direct-access: false
+    max-size: 10485760
+    aliyun:
+      enabled: false
+      endpoint: ${OSS_ENDPOINT:}
+      bucket: ${OSS_BUCKET:}
+      access-key-id: ${OSS_ACCESS_KEY_ID:}
+      access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
+      prefix: xrsigan
+      public-base-url:
+      access-via-cdn: true
+
+  approval:
+    auto-assign: true
+    timeout-days: 7
+
+  notification:
+    email-enabled: true
+    sms-enabled: false
+
+
+---
+# 开发环境配置
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: update
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+        implicit-strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyJpaCompliantImpl
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+        naming:
+          physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+
+logging:
+  level:
+    com.appsbj.starter: DEBUG
+    org.springframework.web: INFO
+    # Hibernate SQL日志控制：设置为 DEBUG 可查看SQL语句，设置为 WARN/ERROR 则不显示
+    org.hibernate.SQL: WARN
+    # 设置为 DEBUG 可查看SQL参数绑定值
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN

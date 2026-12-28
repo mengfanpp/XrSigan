@@ -1,0 +1,176 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: xrsigan-server
+  config:
+    import:
+      - optional:classpath:db/postgresql/application-postgresql.yml
+      - optional:classpath:db/mysql/application-mysql.yml
+
+  profiles:
+    active: prod,mysql
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+        implicit-strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyJpaCompliantImpl
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        use_sql_comments: false
+        naming:
+          physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+
+  thymeleaf:
+    cache: true
+    prefix: classpath:/templates/
+    suffix: .html
+    encoding: UTF-8
+    mode: HTML
+
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# JWT配置（生产环境请通过环境变量覆盖 secret）
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: 86400000
+  refresh-expiration: 604800000
+
+# Redis
+redis:
+  enabled: true
+  keyAlias: "XRSIGAN_"
+  main:
+    host: redis
+    port: 6379
+    password: ${REDIS_PASSWORD:}
+    cluster: false
+    sentinel: false
+  sentinel:
+    masterName: mymaster
+
+login:
+  verification:
+    code-length: 6
+    expire-seconds: 300
+    redis-prefix: "login:code:"
+    fixed-code:
+
+logging:
+  level:
+    com.appsbj.starter: INFO
+    com.appsbj.starter.controller: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN
+    org.hibernate.orm.jdbc.bind: WARN
+    org.springframework.web: WARN
+    org.springframework.web.servlet.DispatcherServlet: WARN
+    org.springframework.boot: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: /exdata/xrsigan/logs/xrsigan-server.log
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: false
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: false
+  show-actuator: false
+  packages-to-scan: com.appsbj.starter.controller.api
+
+app:
+  admin:
+    console-public-url: ${CONSOLE_PUBLIC_URL:}
+
+  cors:
+    # 生产务必改为具体 Origin，勿用 *
+    allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:https://admin.example.com,https://www.example.com}
+    allow-credentials: true
+
+  cms:
+    # CMS / 官网门户（站点、菜单、文章、Banner 等），默认关闭
+    # 启用步骤见 docs/db/CMS_MODULE.md
+    enabled: false
+
+  security:
+    single-session:
+      kicked-login-url: /console/login?kicked=1
+    account-status:
+      disabled-login-url: /console/login?error=true&disabled=true
+
+  portal:
+    # 门户 URL 前缀：/ 表示官网在根路径（/about）；/portal 为旧版前缀
+    # 仅 app.cms.enabled=true 时生效；CMS 关闭时会强制 serves-home=false
+    base-path: /
+    # true：/ 由官网首页承接；false：/ 重定向到 app.home.redirect 或管理后台
+    serves-home: false
+    # 操作日志拦截器排除路径（可选；留空则按 base-path 自动生成）
+    # operation-log-exclude-patterns:
+    #   - /
+    #   - /about
+    #   - /page/**
+
+  # 根路径 / 重定向目标（仅 app.portal.serves-home=false 时生效）
+  home:
+    redirect: /console/
+
+  workflow:
+    # 流程管理模块（Flowable + 审批流程 + 待办任务），默认关闭
+    # 启用步骤见 docs/db/WORKFLOW_MODULE.md
+    enabled: false
+
+  upload:
+    storage: local          # 新上传默认：local | aliyun（历史文件按 storage_type 分别访问）
+    path: ${UPLOAD_ROOT:/exdata/xrsigan/uploads}
+    public-url-prefix: /files
+    direct-access: false
+    max-size: 10485760
+    aliyun:
+      enabled: true        # true=加载 OSS 客户端；混存时即使默认 local 也需开启以读取 OSS 文件
+      endpoint: oss-cn-beijing.aliyuncs.com
+      bucket: ${OSS_BUCKET:}
+      access-key-id: ${OSS_ACCESS_KEY_ID:}
+      access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
+      prefix: xrsigan
+      public-base-url:
+      access-via-cdn: true
+
+  approval:
+    auto-assign: true
+    timeout-days: 7
+
+  notification:
+    email-enabled: true
+    sms-enabled: false
+

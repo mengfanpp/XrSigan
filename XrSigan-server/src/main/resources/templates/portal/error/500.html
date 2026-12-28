@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">服务器错误</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f8fafc; color: #0f172a; }
+        main { text-align: center; padding: 2rem; }
+        a { color: #2563eb; }
+    </style>
+</head>
+<body>
+<main>
+    <p th:text="${errorCode}">500</p>
+    <h1 th:text="${errorMessage}">服务器错误</h1>
+    <p th:text="${errorDescription}">服务器遇到了一个错误，请稍后重试。</p>
+    <p><a th:href="${homeUrl}">返回首页</a></p>
+</main>
+</body>
+</html>

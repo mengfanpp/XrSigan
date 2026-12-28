@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- 桌面端顶部导航（支持下拉子菜单） -->
+<th:block th:fragment="desktop(items)">
+    <th:block th:each="item : ${items}">
+        <a th:if="${!item.hasChildren()}"
+           th:href="${item.url}" th:target="${item.target}"
+           class="px-3 py-2 text-sm font-medium text-gray-700 hover:text-blue-700 hover:bg-blue-50 rounded-md transition"
+           th:text="${item.title}">菜单</a>
+        <div th:if="${item.hasChildren()}" class="relative group">
+            <a th:href="${item.url}" th:target="${item.target}"
+               class="inline-flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray-700 hover:text-blue-700 hover:bg-blue-50 rounded-md transition">
+                <span th:text="${item.title}">菜单</span>
+                <i class="fas fa-chevron-down text-[10px] opacity-60"></i>
+            </a>
+            <div class="absolute left-0 top-full pt-1 hidden group-hover:block z-50 min-w-[11rem]">
+                <div class="bg-white border border-gray-200 rounded-md shadow-lg py-1">
+                    <th:block th:replace="~{portal/fragments/nav-menu :: dropdown(items=${item.children})}"></th:block>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</th:block>
+
+<!-- 下拉层（支持二、三级） -->
+<th:block th:fragment="dropdown(items)">
+    <th:block th:each="child : ${items}">
+        <a th:if="${!child.hasChildren()}"
+           th:href="${child.url}" th:target="${child.target}"
+           class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 whitespace-nowrap"
+           th:text="${child.title}">子菜单</a>
+        <div th:if="${child.hasChildren()}" class="relative group/sub">
+            <a th:href="${child.url}" th:target="${child.target}"
+               class="flex items-center justify-between gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 whitespace-nowrap">
+                <span th:text="${child.title}">子菜单</span>
+                <i class="fas fa-chevron-right text-[10px] opacity-50"></i>
+            </a>
+            <div class="absolute left-full top-0 pl-1 hidden group-hover/sub:block z-50 min-w-[11rem]">
+                <div class="bg-white border border-gray-200 rounded-md shadow-lg py-1">
+                    <th:block th:replace="~{portal/fragments/nav-menu :: dropdown(items=${child.children})}"></th:block>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</th:block>
+
+<!-- 移动端折叠导航 -->
+<th:block th:fragment="mobile(items, depth)">
+    <th:block th:each="item : ${items}">
+        <a th:href="${item.url}" th:target="${item.target}"
+           class="block py-2 text-sm text-gray-700 hover:bg-blue-50 rounded"
+           th:style="'padding-left:' + (0.75 + ${depth} * 1) + 'rem'"
+           th:text="${item.title}">菜单</a>
+        <th:block th:if="${item.hasChildren()}"
+                  th:replace="~{portal/fragments/nav-menu :: mobile(items=${item.children}, depth=${depth + 1})}"></th:block>
+    </th:block>
+</th:block>
+
+<!-- 网站地图等场景的嵌套列表 -->
+<th:block th:fragment="sitemapList(items)">
+    <ul class="list-disc pl-5 space-y-1 text-blue-700">
+        <li th:each="item : ${items}">
+            <a th:href="${item.url}" th:text="${item.title}">链接</a>
+            <th:block th:if="${item.hasChildren()}"
+                      th:replace="~{portal/fragments/nav-menu :: sitemapList(items=${item.children})}"></th:block>
+        </li>
+    </ul>
+</th:block>
+
+</body>
+</html>

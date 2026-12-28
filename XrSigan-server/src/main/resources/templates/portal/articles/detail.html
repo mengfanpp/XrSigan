@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:replace="~{portal/layout :: layout(~{::main})}">
+<main>
+    <article class="max-w-4xl mx-auto px-4 py-10">
+        <header class="mb-8 border-b border-gray-100 pb-6">
+            <div class="flex items-center gap-2 text-sm text-gray-500 mb-3">
+                <a th:href="${portalPaths.path('/articles')}" class="hover:text-blue-700">资讯中心</a>
+                <span>/</span>
+                <span th:text="${article.resolveCategoryLabel()}">新闻</span>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-4" th:text="${article.title}">文章标题</h1>
+            <div class="flex flex-wrap gap-4 text-sm text-gray-500">
+                <span th:if="${article.publishedAt != null}">
+                    <i class="far fa-calendar mr-1"></i>
+                    <span th:text="${#temporals.format(article.publishedAt, 'yyyy-MM-dd HH:mm')}">日期</span>
+                </span>
+                <span th:if="${article.author != null and article.author != ''}">
+                    <i class="far fa-user mr-1"></i><span th:text="${article.author}">作者</span>
+                </span>
+            </div>
+        </header>
+        <img th:if="${article.coverImageUrl != null and article.coverImageUrl != ''}"
+             th:src="${article.coverImageUrl}" th:alt="${article.title}"
+             class="w-full rounded-xl mb-8 max-h-96 object-cover"/>
+        <div class="portal-content prose max-w-none" th:utext="${article.content}">正文</div>
+        <div class="mt-10 pt-6 border-t border-gray-100">
+            <a th:href="${portalPaths.path('/articles')}" class="text-blue-700 hover:underline text-sm">← 返回资讯列表</a>
+        </div>
+    </article>
+</main>
+</html>

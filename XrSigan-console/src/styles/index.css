@@ -1,0 +1,25 @@
+/* Naive UI 管组件皮肤；Tailwind 只提供 utilities，避免 Preflight 冲突 */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    v-sans,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  background: #f5f7fa;
+  color: #1f2225;
+}
