@@ -11,7 +11,7 @@ const app = useAppStore()
   <div class="mx-auto max-w-4xl space-y-4">
     <NCard title="仪表板">
       <p class="mb-3 text-slate-600">
-        欢迎使用 {{ app.branding.systemName }}。管理端正在按旧后台能力逐模块对齐。
+        欢迎使用 {{ app.branding.systemName }}。
       </p>
       <div class="flex flex-wrap gap-2">
         <NTag type="success" size="small">JWT 已登录</NTag>

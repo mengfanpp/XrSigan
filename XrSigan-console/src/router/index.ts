@@ -351,8 +351,8 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'cms/:rest(.*)*',
         name: 'cms',
-        component: () => import('@/views/common/ComingSoonView.vue'),
-        meta: { title: '网站管理', module: 'cms' },
+        redirect: { name: 'not-found' },
+        meta: { title: '页面不存在', module: 'cms' },
       },
       {
         path: 'processes',
