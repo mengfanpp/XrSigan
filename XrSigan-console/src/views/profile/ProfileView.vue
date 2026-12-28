@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import {
   NButton,
   NCard,
@@ -10,6 +11,7 @@ import {
   NIcon,
   NInput,
   NSpace,
+  NAlert,
   NTag,
   useMessage,
 } from 'naive-ui'
@@ -26,6 +28,8 @@ import { useAuthStore } from '@/stores/auth'
 
 const message = useMessage()
 const auth = useAuthStore()
+const route = useRoute()
+const passwordExpired = computed(() => route.query.expired === 'true')
 
 const loading = ref(false)
 const saving = ref(false)
@@ -147,6 +151,10 @@ async function onChangePassword() {
     await changePassword({ ...passwordForm })
     message.success('密码修改成功')
     showPasswordForm.value = false
+    if (passwordExpired.value) {
+      const { default: router } = await import('@/router')
+      await router.replace({ name: 'profile' })
+    }
   } catch (e) {
     message.error(e instanceof Error ? e.message : '修改密码失败')
   } finally {
@@ -156,22 +164,28 @@ async function onChangePassword() {
 
 onMounted(() => {
   void load()
+  if (passwordExpired.value) {
+    openPasswordForm()
+  }
 })
 </script>
 
 <template>
   <div class="mx-auto w-full max-w-6xl space-y-5">
+    <NAlert v-if="passwordExpired" type="warning" title="密码已过期">
+      请先修改密码后再继续使用系统。
+    </NAlert>
     <NCard size="small" :loading="loading">
       <div
         v-if="!editing && !showPasswordForm"
         class="mb-4 flex justify-end"
       >
         <NSpace>
-          <NButton type="primary" secondary @click="startEdit">
+          <NButton v-if="!passwordExpired" type="primary" secondary @click="startEdit">
             <template #icon><NIcon><CreateOutline /></NIcon></template>
             编辑资料
           </NButton>
-          <NButton @click="openPasswordForm">
+          <NButton v-if="!passwordExpired" @click="openPasswordForm">
             <template #icon><NIcon><KeyOutline /></NIcon></template>
             修改密码
           </NButton>
@@ -255,16 +269,18 @@ onMounted(() => {
             />
           </NFormItem>
           <NFormItem label="新密码" required>
-            <NInput
-              v-model:value="passwordForm.newPassword"
-              type="password"
-              show-password-on="click"
-              autocomplete="new-password"
-              placeholder="请输入新密码"
-            />
-            <template #feedback>
-              <span class="text-xs text-slate-400">{{ meta?.passwordHint || '请按系统密码策略设置' }}</span>
-            </template>
+            <div class="w-full">
+              <NInput
+                v-model:value="passwordForm.newPassword"
+                type="password"
+                show-password-on="click"
+                autocomplete="new-password"
+                placeholder="请输入新密码"
+              />
+              <p class="mt-1 text-xs leading-5 text-slate-400">
+                {{ meta?.passwordHint || '请按系统密码策略设置' }}
+              </p>
+            </div>
           </NFormItem>
           <NFormItem label="确认新密码" required>
             <NInput
@@ -277,7 +293,7 @@ onMounted(() => {
           </NFormItem>
         </NForm>
         <div class="mt-2 flex justify-end gap-2">
-          <NButton @click="cancelPassword">取消</NButton>
+          <NButton v-if="!passwordExpired" @click="cancelPassword">取消</NButton>
           <NButton type="primary" :loading="changingPassword" @click="onChangePassword">
             <template #icon><NIcon><KeyOutline /></NIcon></template>
             确认修改

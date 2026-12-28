@@ -6,6 +6,7 @@ import com.appsbj.sigan.security.account.AccountStatusConstants;
 import com.appsbj.sigan.security.jwt.JwtAuthenticationFilter;
 import com.appsbj.sigan.security.permission.PermissionFilter;
 import com.appsbj.sigan.security.security.LoginProtectionFilter;
+import com.appsbj.sigan.security.security.PasswordExpirationFilter;
 import com.appsbj.sigan.security.session.SingleSessionService;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
@@ -53,6 +54,9 @@ public class SecurityConfig {
     @Autowired(required = false)
     private LoginProtectionFilter loginProtectionFilter;
 
+    @Autowired(required = false)
+    private PasswordExpirationFilter passwordExpirationFilter;
+
     @Autowired
     private CmsModuleProperties cmsModuleProperties;
 
@@ -96,6 +100,9 @@ public class SecurityConfig {
         }
         if (jwtAuthenticationFilter != null) {
             http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        }
+        if (passwordExpirationFilter != null) {
+            http.addFilterAfter(passwordExpirationFilter, JwtAuthenticationFilter.class);
         }
         if (corsConfigurationSource != null) {
             http.cors(cors -> cors.configurationSource(corsConfigurationSource));

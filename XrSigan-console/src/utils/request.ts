@@ -107,6 +107,14 @@ http.interceptors.response.use(
       }
     }
 
+    if (status === 403 && error.response?.data?.errorCode === 'PasswordExpired') {
+      void import('@/router').then(({ default: router }) => {
+        if (router.currentRoute.value.name !== 'profile') {
+          void router.replace({ name: 'profile', query: { expired: 'true' } })
+        }
+      })
+    }
+
     const message =
       error.response?.data?.message || error.message || '网络请求失败'
     return Promise.reject(new Error(message))
