@@ -75,6 +75,7 @@ onMounted(async () => {
 })
 
 async function onSubmit() {
+  if (loading.value) return
   if (!form.username.trim() || !form.password) {
     message.warning('请输入用户名和密码')
     return
@@ -164,7 +165,6 @@ function fillTestAccount() {
               size="large"
               placeholder="用户名"
               autocomplete="username"
-              @keyup.enter="onSubmit"
             >
               <template #prefix>
                 <NIcon class="text-slate-400"><PersonOutline /></NIcon>
@@ -179,7 +179,6 @@ function fillTestAccount() {
               show-password-on="click"
               placeholder="密码"
               autocomplete="current-password"
-              @keyup.enter="onSubmit"
             >
               <template #prefix>
                 <NIcon class="text-slate-400"><KeyOutline /></NIcon>
@@ -201,7 +200,6 @@ function fillTestAccount() {
                 maxlength="8"
                 class="min-w-0 flex-1"
                 autocomplete="off"
-                @keyup.enter="onSubmit"
               >
                 <template #prefix>
                   <NIcon class="text-slate-400"><ShieldCheckmarkOutline /></NIcon>
