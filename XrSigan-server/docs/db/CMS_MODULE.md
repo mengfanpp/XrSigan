@@ -8,7 +8,7 @@ CMS 包含：站点设置、菜单、单页、文章、Banner、FAQ、友情链�
 
 ### 1. 修改应用配置
 
-在 `src/main/resources/application.yml`（或对应环境配置）中设置：
+在 `src/main/resources/application-common.yml`（或对应环境配置）中设置：
 
 ```yaml
 app:

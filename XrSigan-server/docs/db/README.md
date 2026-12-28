@@ -50,7 +50,8 @@ mysql -u xrsigan -p xrsigan < docs/db/mysql/init_workflow.sql
 
 1. 默认 Profile：`dev,mysql`
 2. 切换 PostgreSQL：`SPRING_PROFILES_ACTIVE=dev,postgresql`
-3. 数据源配置位于：
+3. 生产环境：`SPRING_PROFILES_ACTIVE=prod,mysql` 或 `prod,postgresql`
+4. 数据源配置位于：
    - PostgreSQL: `src/main/resources/db/postgresql/application-postgresql.yml`
    - MySQL: `src/main/resources/db/mysql/application-mysql.yml`
 

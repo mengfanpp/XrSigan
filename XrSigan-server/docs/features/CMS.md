@@ -16,7 +16,7 @@ XrSigan 内置可选的官网 CMS 能力，用于快速启动客户官网/产品
 
 ## 路由配置
 
-`application.yml`：
+`application-common.yml`：
 
 ```yaml
 app:

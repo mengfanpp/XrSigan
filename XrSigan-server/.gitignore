@@ -205,10 +205,11 @@ application-local.yml
 application-local.properties
 !application.yml
 !application.properties
+!application-common.yml
+!application-dev.yml
+!application-prod.yml
 !src/main/resources/db/mysql/application-mysql.yml
 !src/main/resources/db/postgresql/application-postgresql.yml
-!config_resources/pro/db/mysql/application-mysql.yml
-!config_resources/pro/db/postgresql/application-postgresql.yml
 
 # Database
 *.db

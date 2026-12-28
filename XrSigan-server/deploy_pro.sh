@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 将生产配置覆盖到 classpath 后打包
+# 生产配置在 application-prod.yml。启动时激活 prod 与数据库 profile。
 set -euo pipefail
-cp -R config_resources/pro/* src/main/resources/
 mvn clean package -DskipTests
+echo "启动示例: java -jar target/web-sigan-2.0.0.jar --spring.profiles.active=prod,mysql"

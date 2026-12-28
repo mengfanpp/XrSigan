@@ -1,0 +1,56 @@
+# 生产差异。启动时激活 prod 与数据库 profile，例如 prod,mysql。
+server:
+  port: 8080
+
+spring:
+  jpa:
+    properties:
+      hibernate:
+        format_sql: false
+        use_sql_comments: false
+  thymeleaf:
+    cache: true
+
+jwt:
+  secret: ${JWT_SECRET}
+
+redis:
+  keyAlias: "XRSIGAN_"
+  main:
+    host: redis
+    password: ${REDIS_PASSWORD:}
+
+logging:
+  level:
+    com.appsbj.sigan: INFO
+    com.appsbj.sigan.controller: INFO
+    org.springframework.web: WARN
+    org.springframework.web.servlet.DispatcherServlet: WARN
+  file:
+    name: /exdata/xrsigan/logs/xrsigan-server.log
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+# 生产库默认主机。完整 URL 仍可用 MYSQL_URL / POSTGRES_URL 覆盖。
+xrsigan:
+  mysql:
+    host: mysql_server
+    password: ""
+  postgresql:
+    host: postgres_server
+    password: ""
+
+app:
+  admin:
+    console-public-url: ${CONSOLE_PUBLIC_URL:}
+  cors:
+    allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:https://admin.example.com,https://www.example.com}
+  upload:
+    path: ${UPLOAD_ROOT:/exdata/xrsigan/uploads}
+    aliyun:
+      enabled: true
+      endpoint: oss-cn-beijing.aliyuncs.com

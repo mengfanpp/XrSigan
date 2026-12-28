@@ -1,19 +1,5 @@
-server:
-  port: 8080
-  servlet:
-    context-path: /
-
+# 各环境共用默认值。本地覆盖见 application-dev.yml，生产覆盖见 application-prod.yml。
 spring:
-  application:
-    name: xrsigan-server
-  config:
-    import:
-      - optional:classpath:db/postgresql/application-postgresql.yml
-      - optional:classpath:db/mysql/application-mysql.yml
-
-  profiles:
-    active: prod,mysql
-
   jpa:
     hibernate:
       ddl-auto: validate
@@ -23,13 +9,11 @@ spring:
     show-sql: false
     properties:
       hibernate:
-        format_sql: false
-        use_sql_comments: false
-        naming:
-          physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+        format_sql: true
+        use_sql_comments: true
 
   thymeleaf:
-    cache: true
+    cache: false
     prefix: classpath:/templates/
     suffix: .html
     encoding: UTF-8
@@ -44,6 +28,28 @@ spring:
       max-file-size: 10MB
       max-request-size: 10MB
 
+  # 默认不装配 ChatModel。开启时改为 openai 并配置 api-key。
+  # OpenAI starter 还会装 speech/image 等，不需要的保持 none。
+  ai:
+    model:
+      chat: none
+      embedding: none
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      # 通义兼容模式示例：https://dashscope.aliyuncs.com/compatible-mode/v1
+      base-url: ${SPRING_AI_OPENAI_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+      chat:
+        options:
+          model: ${SPRING_AI_OPENAI_CHAT_MODEL:qwen-plus}
+      embedding:
+        options:
+          model: ${SPRING_AI_OPENAI_EMBEDDING_MODEL:text-embedding-v3}
+
   mail:
     host: smtp.gmail.com
     port: 587
@@ -56,20 +62,19 @@ spring:
           starttls:
             enable: true
 
-# JWT配置（生产环境请通过环境变量覆盖 secret）
+# 本地开发默认密钥；生产由 application-prod.yml 改为必须提供 JWT_SECRET
 jwt:
-  secret: ${JWT_SECRET}
+  secret: ${JWT_SECRET:xrsigan-dev-only-change-me-please-use-a-long-secret}
   expiration: 86400000
   refresh-expiration: 604800000
 
-# Redis
 redis:
   enabled: true
-  keyAlias: "XRSIGAN_"
+  keyAlias: "XRSIGAN_DEV_"
   main:
-    host: redis
+    host: 127.0.0.1
     port: 6379
-    password: ${REDIS_PASSWORD:}
+    password:
     cluster: false
     sentinel: false
   sentinel:
@@ -85,92 +90,102 @@ login:
 logging:
   level:
     com.appsbj.sigan: INFO
-    com.appsbj.sigan.controller: INFO
+    com.appsbj.sigan.controller: DEBUG
     org.springframework.security: WARN
     org.hibernate.SQL: WARN
     org.hibernate.type.descriptor.sql.BasicBinder: WARN
     org.hibernate.orm.jdbc.bind: WARN
-    org.springframework.web: WARN
-    org.springframework.web.servlet.DispatcherServlet: WARN
+    org.springframework.web: DEBUG
+    org.springframework.web.servlet.DispatcherServlet: DEBUG
     org.springframework.boot: INFO
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
     file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
   file:
-    name: /exdata/xrsigan/logs/xrsigan-server.log
+    name: logs/xrsigan-server.log
 
 springdoc:
   api-docs:
     path: /v3/api-docs
-    enabled: false
+    enabled: true
   swagger-ui:
     path: /swagger-ui.html
-    enabled: false
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+    try-it-out-enabled: true
+    filter: true
   show-actuator: false
   packages-to-scan: com.appsbj.sigan.controller.api
 
 app:
   admin:
-    console-public-url: ${CONSOLE_PUBLIC_URL:}
-
+    console-public-url: ${CONSOLE_PUBLIC_URL:http://localhost:5173/console}
   cors:
-    # 生产务必改为具体 Origin，勿用 *
-    allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:https://admin.example.com,https://www.example.com}
+    allowed-origin-patterns: "*"
     allow-credentials: true
-
   cms:
-    # CMS / 官网门户（站点、菜单、文章、Banner 等），默认关闭
     # 启用步骤见 docs/db/CMS_MODULE.md
     enabled: false
-
   security:
     single-session:
       kicked-login-url: /console/login?kicked=1
     account-status:
       disabled-login-url: /console/login?error=true&disabled=true
-
   portal:
-    # 门户 URL 前缀：/ 表示官网在根路径（/about）；/portal 为旧版前缀
     # 仅 app.cms.enabled=true 时生效；CMS 关闭时会强制 serves-home=false
     base-path: /
-    # true：/ 由官网首页承接；false：/ 重定向到 app.home.redirect 或管理后台
     serves-home: false
-    # 操作日志拦截器排除路径（可选；留空则按 base-path 自动生成）
-    # operation-log-exclude-patterns:
-    #   - /
-    #   - /about
-    #   - /page/**
-
-  # 根路径 / 重定向目标（仅 app.portal.serves-home=false 时生效）
   home:
     redirect: /console/
-
   workflow:
-    # 流程管理模块（Flowable + 审批流程 + 待办任务），默认关闭
     # 启用步骤见 docs/db/WORKFLOW_MODULE.md
     enabled: false
-
+  ai:
+    enabled: false
+    tools:
+      max-rounds: 8
+      timeout-ms: 15000
+    memory:
+      max-prompt-tokens: 6000
+      max-prompt-messages: 20
+      summarize-enabled: true
+      summary-max-tokens: 400
+      summarize-min-tokens: 240
+      rewrite-query: true
+    rag:
+      enabled: true
+      store-path: ${user.home}/.xrsigan/ai-vector-store.json
+      top-k: 5
+      similarity-threshold: 0.45
+      force-reindex: false
+      auto-reindex: async
+      auto-reindex-max-bytes: 2097152
+      auto-reindex-max-library-files: 30
+      upload-dir: ${user.home}/.xrsigan/ai-knowledge-uploads
+      max-upload-bytes: 10485760
+      embed-timeout-ms: 180000
+      embed-batch-size: 24
+      extra-dirs:
+        - docs/db
   upload:
-    storage: local          # 新上传默认：local | aliyun（历史文件按 storage_type 分别访问）
-    path: ${UPLOAD_ROOT:/exdata/xrsigan/uploads}
+    storage: local
+    path: ${UPLOAD_ROOT:${user.home}/.xrsigan/uploads}
     public-url-prefix: /files
     direct-access: false
     max-size: 10485760
     aliyun:
-      enabled: true        # true=加载 OSS 客户端；混存时即使默认 local 也需开启以读取 OSS 文件
-      endpoint: oss-cn-beijing.aliyuncs.com
+      enabled: false
+      endpoint: ${OSS_ENDPOINT:}
       bucket: ${OSS_BUCKET:}
       access-key-id: ${OSS_ACCESS_KEY_ID:}
       access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
       prefix: xrsigan
       public-base-url:
       access-via-cdn: true
-
   approval:
     auto-assign: true
     timeout-days: 7
-
   notification:
     email-enabled: true
     sms-enabled: false
-
