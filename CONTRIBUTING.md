@@ -9,18 +9,16 @@
 - Node.js 20.19+
 - MySQL 或 PostgreSQL，以及 Redis
 
-先安装公共库，再构建本仓库：
+只构建本仓库时，Maven 会从 Central 拉取 `com.appsbj:sigan-* :2.0.0`：
 
 ```bash
-git clone https://github.com/mengfanpp/XrSigan-core.git
 git clone https://github.com/mengfanpp/XrSigan.git
 
-cd XrSigan-core && mvn test install
-cd ../XrSigan/XrSigan-server && mvn -DskipTests package
+cd XrSigan/XrSigan-server && mvn -DskipTests package
 cd ../XrSigan-console && npm ci && npm run build
 ```
 
-GitHub Actions 会按同样顺序构建两仓：先检出并安装公开的 `XrSigan-core`，再打包 server、构建 console。
+修改核心库时，先 clone [XrSigan-core](https://github.com/mengfanpp/XrSigan-core) 并执行 `mvn test install`。GitHub Actions 仍检出 core 源码再安装，用来验证当前提交，而不是已发布的 jar。
 
 本地开发默认后端 `8088`，管理端 `http://localhost:5173/console/`。
 

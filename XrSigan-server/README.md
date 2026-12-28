@@ -6,12 +6,13 @@ XrSigan 后端：`/api/v1/**` REST API，以及可选的 Thymeleaf 官网门户�
 
 ## 构建
 
-先安装 [XrSigan-core](https://github.com/mengfanpp/XrSigan-core)：
+`com.appsbj:sigan-* :2.0.0` 已在 Maven Central。直接打包即可：
 
 ```bash
-cd ../../XrSigan-core && mvn test install
-cd ../XrSigan/XrSigan-server && mvn -DskipTests package
+mvn -DskipTests package
 ```
+
+改核心库时，先在 [XrSigan-core](https://github.com/mengfanpp/XrSigan-core) 执行 `mvn test install`。
 
 默认端口 `8088`。数据库脚本见 `docs/db/`。
 

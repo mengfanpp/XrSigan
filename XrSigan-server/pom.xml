@@ -21,7 +21,7 @@
         <postgresql.version>42.7.1</postgresql.version>
         <mysql.version>8.0.33</mysql.version>
         <jwt.version>0.12.3</jwt.version>
-        <!-- XrSigan-core 各模块版本；先在本机 mvn install -->
+        <!-- XrSigan-core 各模块版本；2.0.0 已在 Maven Central，本地 install 同版本时优先 -->
         <sigan.lib.version>2.0.0</sigan.lib.version>
         <sigan.lib.security.api.version>2.0.0</sigan.lib.security.api.version>
         <sigan.lib.workflow.version>2.0.0</sigan.lib.workflow.version>

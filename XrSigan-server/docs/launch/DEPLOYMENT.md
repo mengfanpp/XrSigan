@@ -10,13 +10,14 @@
 
 ## 本地源码
 
-先安装 [XrSigan-core](https://github.com/mengfanpp/XrSigan-core)，再构建本仓库：
+`com.appsbj:sigan-* :2.0.0` 已发布到 Maven Central，构建 server 时会自动下载：
 
 ```bash
-cd XrSigan-core && mvn -DskipTests install
-cd ../XrSigan/XrSigan-server && mvn -DskipTests package
+cd XrSigan/XrSigan-server && mvn -DskipTests package
 cd ../XrSigan-console && npm ci && npm run build
 ```
+
+改 [XrSigan-core](https://github.com/mengfanpp/XrSigan-core) 时，先在 core 目录执行 `mvn test install`。
 
 初始化数据库后启动 server（默认 `8088`）：
 
@@ -36,7 +37,7 @@ mysql -u xrsigan -p xrsigan < docs/db/mysql/init_sigan.sql
 
 ## Docker Compose
 
-两个仓库并列放置后：
+镜像内仍从源码构建 core，所以两个仓库要并列放置：
 
 ```bash
 cd XrSigan

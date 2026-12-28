@@ -24,14 +24,16 @@ XrSigan-console/   管理端 SPA，部署路径 /console/
 
 需要 JDK 17+、Maven 3.8+、Node.js 20.19+。
 
+公共库 `com.appsbj:sigan-* :2.0.0` 已发布到 [Maven Central](https://repo1.maven.org/maven2/com/appsbj/)。只构建本仓库时，Maven 会直接拉取这些依赖：
+
 ```bash
-git clone https://github.com/mengfanpp/XrSigan-core.git
 git clone https://github.com/mengfanpp/XrSigan.git
 
-cd XrSigan-core && mvn test install
-cd ../XrSigan/XrSigan-server && mvn -DskipTests package
+cd XrSigan/XrSigan-server && mvn -DskipTests package
 cd ../XrSigan-console && npm ci && npm run build
 ```
+
+修改 [XrSigan-core](https://github.com/mengfanpp/XrSigan-core) 时，先在 core 目录执行 `mvn test install`。本机已安装的同版本会优先于 Central。
 
 本地开发时，先启动数据库与 Redis，再启动 server（默认 `8088`）和 console（`npm run dev`，访问 `http://localhost:5173/console/`）。
 
@@ -39,7 +41,7 @@ cd ../XrSigan-console && npm ci && npm run build
 
 ## Docker Compose
 
-两个仓库并列放置后：
+镜像内仍从源码构建 core，所以两个仓库要并列放置：
 
 ```bash
 cd XrSigan
