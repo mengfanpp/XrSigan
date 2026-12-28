@@ -9,7 +9,7 @@
 
 INSERT INTO system_configs (id, config_key, config_value, description, value_type, status, created_at, updated_at)
 SELECT gen_random_uuid(), 'cms.site.basic',
-       '{"siteName":"示例科技有限公司","siteUrl":"http://localhost:8086","logoUrl":"","slogan":"专注行业数字化解决方案","companyName":"示例科技有限公司"}',
+       '{"siteName":"示例科技有限公司","siteUrl":"","logoUrl":"","slogan":"专注行业数字化解决方案","companyName":"示例科技有限公司"}',
        'CMS站点基础信息', 'JSON', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
 WHERE NOT EXISTS (SELECT 1 FROM system_configs WHERE config_key = 'cms.site.basic');
 

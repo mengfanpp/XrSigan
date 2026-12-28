@@ -248,7 +248,7 @@ function onUserSelect(key: string) {
     >
       <div class="flex h-14 items-center gap-2 border-b border-white/10 px-4">
         <span class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-blue-500 text-sm font-semibold text-white">
-          WS
+          XS
         </span>
         <div v-show="!collapsed" class="min-w-0">
           <div class="truncate text-sm font-semibold text-white">

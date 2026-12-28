@@ -108,11 +108,13 @@ CREATE TABLE tags (
 CREATE TABLE terms_rules (
     id CHAR(36) NOT NULL PRIMARY KEY,
     title VARCHAR(200) NOT NULL,
+    slug VARCHAR(64) NOT NULL,
     content LONGTEXT NOT NULL,
     sort_order INT NOT NULL DEFAULT 0,
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     status INT NOT NULL,
+    UNIQUE KEY uk_terms_rules_slug (slug),
     KEY idx_terms_rules_sort (sort_order),
     KEY idx_terms_rules_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='条款与规则';
@@ -394,16 +396,16 @@ SELECT UUID(), '公告通知', '公告类通知', 'notice', 1, 0, NOW(), NOW()
 WHERE NOT EXISTS (SELECT 1 FROM tags WHERE name = '公告通知' AND tag_type = 'notice');
 
 -- 条款与规则示例：使用条款、隐私政策、服务协议（可在管理后台修改正文）
-INSERT INTO terms_rules (id, title, content, sort_order, status, created_at, updated_at)
-SELECT UUID(), '使用条款', '<h2>使用条款</h2><p>欢迎使用本服务。使用本服务前，请仔细阅读本条款。</p><p>您继续使用本服务即表示您理解并同意本条款。</p><p><em>以下为占位示例，请在管理后台「条款与规则」中替换为正式发布文案。</em></p>', 0, 0, NOW(6), NOW(6)
+INSERT INTO terms_rules (id, title, slug, content, sort_order, status, created_at, updated_at)
+SELECT UUID(), '使用条款', 'terms-of-use', '<h2>使用条款</h2><p>欢迎使用本服务。使用本服务前，请仔细阅读本条款。</p><p>您继续使用本服务即表示您理解并同意本条款。</p><p><em>以下为占位示例，请在管理后台「条款与规则」中替换为正式发布文案。</em></p>', 0, 0, NOW(6), NOW(6)
 WHERE NOT EXISTS (SELECT 1 FROM terms_rules WHERE title = '使用条款' AND status <> -1);
 
-INSERT INTO terms_rules (id, title, content, sort_order, status, created_at, updated_at)
-SELECT UUID(), '隐私政策', '<h2>隐私政策</h2><p>我们重视您的个人信息保护。本政策说明我们如何收集、使用与存储相关信息。</p><p><em>以下为占位示例，请在管理后台「条款与规则」中替换为正式发布文案。</em></p>', 1, 0, NOW(6), NOW(6)
+INSERT INTO terms_rules (id, title, slug, content, sort_order, status, created_at, updated_at)
+SELECT UUID(), '隐私政策', 'privacy-policy', '<h2>隐私政策</h2><p>我们重视您的个人信息保护。本政策说明我们如何收集、使用与存储相关信息。</p><p><em>以下为占位示例，请在管理后台「条款与规则」中替换为正式发布文案。</em></p>', 1, 0, NOW(6), NOW(6)
 WHERE NOT EXISTS (SELECT 1 FROM terms_rules WHERE title = '隐私政策' AND status <> -1);
 
-INSERT INTO terms_rules (id, title, content, sort_order, status, created_at, updated_at)
-SELECT UUID(), '服务协议', '<h2>服务协议</h2><p>本协议约定您与本平台之间关于使用相关服务的内容与责任。</p><p><em>以下为占位示例，请在管理后台「条款与规则」中替换为正式发布文案。</em></p>', 2, 0, NOW(6), NOW(6)
+INSERT INTO terms_rules (id, title, slug, content, sort_order, status, created_at, updated_at)
+SELECT UUID(), '服务协议', 'service-agreement', '<h2>服务协议</h2><p>本协议约定您与本平台之间关于使用相关服务的内容与责任。</p><p><em>以下为占位示例，请在管理后台「条款与规则」中替换为正式发布文案。</em></p>', 2, 0, NOW(6), NOW(6)
 WHERE NOT EXISTS (SELECT 1 FROM terms_rules WHERE title = '服务协议' AND status <> -1);
 
 INSERT INTO roles (id, name, code, description, status, created_at, updated_at)

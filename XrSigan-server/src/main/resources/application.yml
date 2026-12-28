@@ -160,7 +160,8 @@ app:
     # 仅 app.cms.enabled=true 时生效；CMS 关闭时会强制 serves-home=false
     base-path: /
     # true：/ 由官网首页承接；false：/ 重定向到 app.home.redirect 或管理后台
-    serves-home: true
+    # CMS 默认关闭，因此默认不承接首页；启用 CMS 时再改为 true
+    serves-home: false
     # 操作日志拦截器排除路径（可选；留空则按 base-path 自动生成）
     # operation-log-exclude-patterns:
     #   - /

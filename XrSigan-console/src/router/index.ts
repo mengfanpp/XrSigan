@@ -28,6 +28,18 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '无访问权限', noAccess: true },
   },
   {
+    path: '/server-error',
+    name: 'server-error',
+    component: () => import('@/views/common/ServerErrorView.vue'),
+    meta: { public: true, title: '服务器错误' },
+  },
+  {
+    path: '/not-found',
+    name: 'not-found',
+    component: () => import('@/views/common/NotFoundView.vue'),
+    meta: { public: true, title: '页面不存在' },
+  },
+  {
     path: '/',
     component: () => import('@/layouts/AdminLayout.vue'),
     redirect: () => {
@@ -376,10 +388,9 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/:pathMatch(.*)*',
-    redirect: () => {
-      const app = useAppStore()
-      return app.ready ? app.homePath() : '/dashboard'
-    },
+    name: 'catch-all',
+    redirect: { name: 'not-found' },
+    meta: { public: true, title: '页面不存在' },
   },
 ]
 

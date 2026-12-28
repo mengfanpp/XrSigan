@@ -38,7 +38,7 @@ const captchaImage = ref('')
 const remembered = loadRememberedCredentials()
 const form = reactive({
   username: remembered.username || 'admin',
-  password: remembered.password || '',
+  password: '',
   captcha: '',
   remember: remembered.remember,
 })
@@ -93,7 +93,7 @@ async function onSubmit() {
         ? { captcha: form.captcha.trim(), captchaId: captchaId.value }
         : undefined,
     )
-    saveRememberedCredentials(form.username.trim(), form.password, form.remember)
+    saveRememberedCredentials(form.username.trim(), form.remember)
 
     if (!app.hasAnyMenuAccess) {
       message.warning('登录成功，但当前角色没有任何管理端菜单权限，请联系管理员分配后再试')

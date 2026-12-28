@@ -119,7 +119,7 @@ public class SecurityConfig {
                         "/.well-known/**",
                         "/error",
                         "/css/**", "/js/**", "/fonts/**", "/images/**",
-                        "/files/**", "/uploads/**", "/favicon.ico",
+                        "/files/**", "/favicon.ico",
                         "/swagger-ui/**", "/swagger-ui.html",
                         "/v3/api-docs/**", "/v3/api-docs",
                         "/swagger-resources/**", "/webjars/**").permitAll();

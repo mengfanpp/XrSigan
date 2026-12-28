@@ -1,6 +1,6 @@
-# syntax=docker/dockerfile:1
 FROM maven:3.9.9-eclipse-temurin-17 AS corebuild
 WORKDIR /src/XrSigan-core
+COPY XrSigan-server/maven-settings.xml /root/.m2/settings.xml
 COPY --from=core . .
 RUN mvn -DskipTests install
 

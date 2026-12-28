@@ -131,6 +131,7 @@ CREATE TABLE tags (
 CREATE TABLE terms_rules (
     id CHAR(36) PRIMARY KEY,
     title VARCHAR(200) NOT NULL,
+    slug VARCHAR(64) NOT NULL UNIQUE,
     content TEXT NOT NULL,
     sort_order INTEGER NOT NULL DEFAULT 0,
     status INTEGER NOT NULL DEFAULT 0,
@@ -506,16 +507,16 @@ INSERT INTO tags (id, name, description, tag_type, idx, status, created_at, upda
 ON CONFLICT DO NOTHING;
 
 -- 条款与规则示例：使用条款、隐私政策、服务协议（可在管理后台修改正文）
-INSERT INTO terms_rules (id, title, content, sort_order, status, created_at, updated_at)
-SELECT uuid_generate_v4()::text, '使用条款', $html$<h2>使用条款</h2><p>欢迎使用本服务。使用本服务前，请仔细阅读本条款。</p><p>您继续使用本服务即表示您理解并同意本条款。</p><p><em>以下为占位示例，请在管理后台「条款与规则」中替换为正式发布文案。</em></p>$html$, 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+INSERT INTO terms_rules (id, title, slug, content, sort_order, status, created_at, updated_at)
+SELECT uuid_generate_v4()::text, '使用条款', 'terms-of-use', $html$<h2>使用条款</h2><p>欢迎使用本服务。使用本服务前，请仔细阅读本条款。</p><p>您继续使用本服务即表示您理解并同意本条款。</p><p><em>以下为占位示例，请在管理后台「条款与规则」中替换为正式发布文案。</em></p>$html$, 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
 WHERE NOT EXISTS (SELECT 1 FROM terms_rules WHERE title = '使用条款' AND status <> -1);
 
-INSERT INTO terms_rules (id, title, content, sort_order, status, created_at, updated_at)
-SELECT uuid_generate_v4()::text, '隐私政策', $html$<h2>隐私政策</h2><p>我们重视您的个人信息保护。本政策说明我们如何收集、使用与存储相关信息。</p><p><em>以下为占位示例，请在管理后台「条款与规则」中替换为正式发布文案。</em></p>$html$, 1, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+INSERT INTO terms_rules (id, title, slug, content, sort_order, status, created_at, updated_at)
+SELECT uuid_generate_v4()::text, '隐私政策', 'privacy-policy', $html$<h2>隐私政策</h2><p>我们重视您的个人信息保护。本政策说明我们如何收集、使用与存储相关信息。</p><p><em>以下为占位示例，请在管理后台「条款与规则」中替换为正式发布文案。</em></p>$html$, 1, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
 WHERE NOT EXISTS (SELECT 1 FROM terms_rules WHERE title = '隐私政策' AND status <> -1);
 
-INSERT INTO terms_rules (id, title, content, sort_order, status, created_at, updated_at)
-SELECT uuid_generate_v4()::text, '服务协议', $html$<h2>服务协议</h2><p>本协议约定您与本平台之间关于使用相关服务的内容与责任。</p><p><em>以下为占位示例，请在管理后台「条款与规则」中替换为正式发布文案。</em></p>$html$, 2, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+INSERT INTO terms_rules (id, title, slug, content, sort_order, status, created_at, updated_at)
+SELECT uuid_generate_v4()::text, '服务协议', 'service-agreement', $html$<h2>服务协议</h2><p>本协议约定您与本平台之间关于使用相关服务的内容与责任。</p><p><em>以下为占位示例，请在管理后台「条款与规则」中替换为正式发布文案。</em></p>$html$, 2, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
 WHERE NOT EXISTS (SELECT 1 FROM terms_rules WHERE title = '服务协议' AND status <> -1);
 
 -- ============================================

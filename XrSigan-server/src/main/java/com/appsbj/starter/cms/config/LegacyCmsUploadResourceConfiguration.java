@@ -1,28 +1,13 @@
 package com.appsbj.starter.cms.config;
 
-import com.appsbj.starter.storage.config.UploadProperties;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-import com.appsbj.starter.cms.config.ConditionalOnCmsEnabled;
 
 /**
- * 兼容 br_cms 早期 {@code /uploads/cms/...} 静态路径（新上传走 {@code /files/{id}}）。
+ * 早期 CMS 曾把上传目录匿名映射到 {@code /uploads/**}。
+ * 公开文件统一走 {@code /files/{id}}，不再暴露磁盘目录。
  */
 @ConditionalOnCmsEnabled
 @Configuration
 public class LegacyCmsUploadResourceConfiguration implements WebMvcConfigurer {
-
-    @Autowired
-    private UploadProperties uploadProperties;
-
-    @Override
-    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String location = uploadProperties.resolveRoot().toUri().toString();
-        if (!location.endsWith("/")) {
-            location += "/";
-        }
-        registry.addResourceHandler("/uploads/**").addResourceLocations(location);
-    }
 }

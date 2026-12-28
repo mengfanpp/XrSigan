@@ -311,10 +311,6 @@ public class PermissionConfig implements PermissionConfigProvider {
             return false;
         }
 
-        if (urlPath.startsWith("/mobile")) {
-            return false;
-        }
-
         if (urlPath.equals("/")
                 || urlPath.equals("/login")
                 || urlPath.equals("/sitemap.xml")
@@ -323,7 +319,6 @@ public class PermissionConfig implements PermissionConfigProvider {
                 || urlPath.startsWith("/js")
                 || urlPath.startsWith("/images")
                 || urlPath.startsWith("/files")
-                || urlPath.startsWith("/uploads")
                 || urlPath.equals("/favicon.ico")
                 || urlPath.startsWith("/.well-known")
                 || urlPath.startsWith("/error")) {
@@ -336,7 +331,6 @@ public class PermissionConfig implements PermissionConfigProvider {
                 || normalized.equals("/no-access")
                 || normalized.equals("/captcha")
                 || normalized.startsWith("/forgot-password")
-                || normalized.startsWith("/mobile")
                 || normalized.startsWith("/error")) {
             return false;
         }

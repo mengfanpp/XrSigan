@@ -82,7 +82,7 @@ public class CmsSeedInitializer implements CommandLineRunner {
         form.setSiteName("示例科技有限公司");
         form.setCompanyName("示例科技有限公司");
         form.setSlogan("专注行业数字化解决方案");
-        form.setSiteUrl("http://localhost:8086");
+        form.setSiteUrl("");
         form.setCopyrightStartYear(2014);
         form.setCopyrightEndYear(Year.now().getValue());
         form.setIcpNumber("京ICP备00000000号");
