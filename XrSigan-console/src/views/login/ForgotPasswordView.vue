@@ -14,7 +14,7 @@ const form = reactive({ email: '' })
 const error = ref('')
 
 const year = computed(() => new Date().getFullYear())
-const versionLabel = computed(() => `v${app.branding.systemVersion || '1.0.0'}`)
+const versionLabel = computed(() => app.branding.systemVersion ? `v${app.branding.systemVersion}` : '')
 
 onMounted(() => {
   if (!app.branding.systemName) {

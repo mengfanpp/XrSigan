@@ -18,7 +18,22 @@ XrSigan 是一套 Spring Boot 管理端底座：REST API、Vue 管理端，以�
 ```
 XrSigan-server/    后端：/api/v1/** 与官网门户
 XrSigan-console/   管理端 SPA，部署路径 /console/
+docker-compose.yml 从源码构建并启动整套服务
 ```
+
+## 快速开始
+
+装好 Docker 和 Docker Compose 后，下载最新发布的 Compose 文件即可启动：
+
+```bash
+mkdir xrsigan && cd xrsigan
+curl -fsSLO https://github.com/mengfanpp/XrSigan/releases/latest/download/docker-compose.yml
+docker compose up -d
+```
+
+浏览器打开 `http://localhost:8080/console/`，初始账号 `admin` / `aaaaaa`，登录后请立即修改密码。
+
+镜像发布在 `ghcr.io/mengfanpp/xrsigan-server` 和 `ghcr.io/mengfanpp/xrsigan-console`，支持 amd64 和 arm64。数据库在首次启动时自动初始化。数据库、上传文件和知识库文件都保存在数据卷里，重建容器不会丢失。
 
 ## 源码构建
 
@@ -39,16 +54,14 @@ cd ../XrSigan-console && npm ci && npm run build
 
 默认演示账号仅用于本地开发：`admin` / `aaaaaa`。生产环境请立即修改。
 
-## Docker Compose
-
-镜像内仍从源码构建 core，所以两个仓库要并列放置：
+## 用 Docker Compose 从源码构建
 
 ```bash
 cd XrSigan
-docker compose up --build
+docker compose up -d --build
 ```
 
-浏览器打开 `http://localhost:8080/console/`。
+浏览器打开 `http://localhost:8080/console/`。端口、数据库密码和可选模块通过同目录的 `.env` 配置，参考 [.env.example](.env.example)。
 
 CMS 默认关闭，此时 `/` 会跳转到管理端。启用 CMS 后，官网由 `XrSigan-server` 提供。
 

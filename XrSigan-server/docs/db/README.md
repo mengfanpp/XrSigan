@@ -5,13 +5,17 @@
 ```
 docs/db/
 ├── mysql/
-│   ├── init_sigan.sql          # MySQL 基础初始化（不含流程管理）
-│   ├── init_workflow.sql         # MySQL 流程管理模块（可选）
-│   └── drop_workflow_tables.sql  # MySQL 删除流程相关表
+│   ├── init_sigan.sql            # 基础初始化
+│   ├── init_cms.sql              # CMS 模块（可选）
+│   ├── init_workflow.sql         # 流程管理模块（可选）
+│   ├── init_ai.sql               # AI 助手模块（可选）
+│   └── drop_*_tables.sql         # 删除对应可选模块的表
 ├── postgresql/
-│   ├── init_sigan.sql          # PostgreSQL 基础初始化（不含流程管理）
-│   ├── init_workflow.sql         # PostgreSQL 流程管理模块（可选）
-│   └── drop_workflow_tables.sql  # PostgreSQL 删除流程相关表
+│   ├── init_sigan.sql            # 基础初始化
+│   ├── init_cms.sql              # CMS 模块（可选）
+│   ├── init_workflow.sql         # 流程管理模块（可选）
+│   ├── init_ai.sql               # AI 助手模块（可选）
+│   └── drop_*_tables.sql         # 删除对应可选模块的表
 ├── SCHEMA.md                     # 数据字典（供 AI 知识库检索：表/字段/关系）
 ├── WORKFLOW_MODULE.md            # 流程管理模块启用/关闭说明
 ├── INDEX_OPTIMIZATION.md         # 索引优化说明
@@ -31,6 +35,12 @@ docs/db/
 ### 流程管理（可选）
 
 流程管理默认关闭。如需启用，请参阅 [WORKFLOW_MODULE.md](WORKFLOW_MODULE.md)，并额外执行 `init_workflow.sql`。
+
+### CMS 与 AI 助手（可选）
+
+启用时分别追加执行 `init_cms.sql` 和 `init_ai.sql`，CMS 详见 [CMS_MODULE.md](CMS_MODULE.md)。
+
+Docker Compose 部署会在启动时自动执行基础脚本和已开启模块的脚本。
 
 ## 执行示例
 

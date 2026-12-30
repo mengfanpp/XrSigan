@@ -35,7 +35,9 @@ public class AiKnowledgeLibrary extends BaseObj {
     private String description;
 
     /** JSON 数组字符串，如 ["docs"] */
+    // 不能只用 @Lob：PostgreSQL 下会存成大对象 OID，事务外读取会失败
     @Lob
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
     @Column(name = "extra_dirs", columnDefinition = "TEXT")
     private String extraDirsJson;
 

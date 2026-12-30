@@ -29,6 +29,19 @@ cd ../XrSigan-console && npm ci && npm run build
 3. 后端改动尽量补测试；前端改动至少保证 `npm run build` 通过。
 4. 不要提交密钥、License 文件或本机配置。
 
+## CI 与发布
+
+推送到 `main` 或提交 PR 时，CI 会运行后端测试、构建前端，并用 Compose 启动整套服务做冒烟测试。本地可以这样复现：
+
+```bash
+export COMPOSE_PROJECT_NAME=xrsigan-smoke XRSIGAN_PORT=18080
+docker compose up -d --build --wait
+.github/scripts/smoke-test.sh
+docker compose down -v
+```
+
+发布新版本时，先修改 `XrSigan-server/pom.xml` 中的版本号，再推送同名 tag（如 `v2.2.0`）。发布流程会构建镜像推到 `ghcr.io`，并创建附带 `docker-compose.yml` 的 GitHub Release。
+
 ## 安全问题
 
 请按 [SECURITY.md](SECURITY.md) 私下报告，不要开公开 Issue。

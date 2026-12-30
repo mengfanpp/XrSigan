@@ -45,7 +45,7 @@ const form = reactive({
 })
 
 const year = computed(() => new Date().getFullYear())
-const versionLabel = computed(() => `v${app.branding.systemVersion || '1.0.0'}`)
+const versionLabel = computed(() => app.branding.systemVersion ? `v${app.branding.systemVersion}` : '')
 const captchaEnabled = computed(() => Boolean(app.branding.captchaEnabled))
 const resetSuccess = computed(() => route.query.resetSuccess === 'true')
 
@@ -142,7 +142,7 @@ function fillTestAccount() {
           {{ app.branding.systemName || 'XrSigan' }}
         </h1>
         <p class="mt-2 text-sm text-slate-500">
-          请登录您的账户 · {{ versionLabel }}
+          请登录您的账户<template v-if="versionLabel"> · {{ versionLabel }}</template>
         </p>
       </div>
 

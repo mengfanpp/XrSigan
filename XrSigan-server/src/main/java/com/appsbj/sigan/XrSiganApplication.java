@@ -1,6 +1,7 @@
 package com.appsbj.sigan;
 
 import com.appsbj.sigan.cms.config.CmsModuleProperties;
+import com.appsbj.sigan.config.DatabaseAutoInitializer;
 import com.appsbj.sigan.config.ai.AiModuleProperties;
 import com.appsbj.sigan.workflow.config.WorkflowModuleProperties;
 import org.slf4j.Logger;
@@ -42,7 +43,9 @@ public class XrSiganApplication {
     private static final Logger logger = LoggerFactory.getLogger(XrSiganApplication.class);
 
     public static void main(String[] args) {
-        ConfigurableApplicationContext context = SpringApplication.run(XrSiganApplication.class, args);
+        SpringApplication application = new SpringApplication(XrSiganApplication.class);
+        application.addInitializers(new DatabaseAutoInitializer());
+        ConfigurableApplicationContext context = application.run(args);
         logStartupUrls(context.getEnvironment());
     }
 

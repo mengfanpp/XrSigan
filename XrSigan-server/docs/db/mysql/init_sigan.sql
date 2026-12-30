@@ -315,7 +315,7 @@ WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = 'admin');
 INSERT INTO system_configs (id, config_key, config_value, description, value_type, status, created_at, updated_at)
 VALUES
     (UUID(), 'system.name', 'XrSigan', '系统名称', 'TEXT', 0, NOW(), NOW()),
-    (UUID(), 'system.version', '1.0.0', '系统版本', 'TEXT', 0, NOW(), NOW()),
+    (UUID(), 'system.version', '', '系统版本，留空时跟随构建版本', 'TEXT', 0, NOW(), NOW()),
     (UUID(), 'approval.auto_assign', 'true', '是否自动分配审批人', 'BOOLEAN', 0, NOW(), NOW()),
     (UUID(), 'notification.email_enabled', 'true', '是否启用邮件通知', 'BOOLEAN', 0, NOW(), NOW()),
     (UUID(), 'notification.sms_enabled', 'false', '是否启用短信通知', 'BOOLEAN', 0, NOW(), NOW())

@@ -5,7 +5,7 @@
 
 通用约定：
 
-- 多数业务表主键为 UUID（MySQL 存 `CHAR(36)`）
+- 多数业务表主键为 UUID（MySQL 存 `CHAR(36)`；PostgreSQL 中 `terms_rules`、`stored_files`、CMS 和 AI 表也存 `CHAR(36)`）
 - `status`：`0` 启用，`-1` 删除；部分表另有禁用态
 - 时间字段一般为 `created_at` / `updated_at`
 - 密码、API Key、哈希只存在库中，助手不得展示明文

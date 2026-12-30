@@ -27,7 +27,7 @@
 - `max-rounds`：单次提问最多执行次数，默认 8；超出后不再真正调用，返回错误给模型
 - `timeout-ms`：单次 Tool 超时，默认 15000
 
-已有库升级：`docs/db/mysql/alter_ai_chat_add_tools_json.sql`、`docs/db/postgresql/alter_ai_chat_add_tools_json.sql`。开发环境 `ddl-auto=update` 会自动加列。
+`tools_json` 字段已包含在 `init_ai.sql` 中。开发环境 `ddl-auto=update` 会自动加列。
 
 ## 安全
 

@@ -5,7 +5,7 @@ import type { AdminBranding } from '@/types/admin'
 
 const DEFAULT_BRANDING: AdminBranding = {
   systemName: 'XrSigan',
-  systemVersion: '1.0.0',
+  systemVersion: '',
 }
 
 export const useAppStore = defineStore('app', () => {
@@ -19,7 +19,9 @@ export const useAppStore = defineStore('app', () => {
   const ready = ref(false)
 
   const systemTitle = computed(
-    () => `${branding.value.systemName} · v${branding.value.systemVersion}`,
+    () => branding.value.systemVersion
+      ? `${branding.value.systemName} · v${branding.value.systemVersion}`
+      : branding.value.systemName,
   )
 
   /** 侧栏菜单对应的首页候选（按展示优先级） */

@@ -29,6 +29,8 @@ psql -U xrsigan -d xrsigan -f docs/db/postgresql/init_sigan.sql
 mysql -u xrsigan -p xrsigan < docs/db/mysql/init_sigan.sql
 ```
 
+启用 CMS、工作流或 AI 时，再追加执行同目录的 `init_cms.sql`、`init_workflow.sql` 或 `init_ai.sql`。详见 [数据库脚本说明](../db/README.md)。
+
 本地演示账号：`admin` / `aaaaaa`。生产环境请立即修改。
 
 配置入口是 `src/main/resources/application.yml`。共用默认在 `application-common.yml`，本地差异在 `application-dev.yml`，生产差异在 `application-prod.yml`。默认 profile 为 `dev,mysql`。
@@ -37,14 +39,68 @@ mysql -u xrsigan -p xrsigan < docs/db/mysql/init_sigan.sql
 
 ## Docker Compose
 
-镜像内仍从源码构建 core，所以两个仓库要并列放置：
+### 使用已发布的镜像
+
+```bash
+mkdir xrsigan && cd xrsigan
+curl -fsSLO https://github.com/mengfanpp/XrSigan/releases/latest/download/docker-compose.yml
+docker compose up -d
+```
+
+### 从源码构建
 
 ```bash
 cd XrSigan
-docker compose up --build
+docker compose up -d --build
 ```
 
-浏览器打开 `http://localhost:8080/console/`。
+core 依赖从 Maven Central 拉取。需要换镜像源时设置 `MAVEN_MIRROR`，例如 `MAVEN_MIRROR=https://maven.aliyun.com/repository/central docker compose build`。
+
+两种方式都访问 `http://localhost:8080/console/`，初始账号 `admin` / `aaaaaa`。
+
+### 配置
+
+在 `docker-compose.yml` 同目录新建 `.env`，修改后执行 `docker compose up -d`。
+
+| 变量 | 默认 | 说明 |
+|------|------|------|
+| `XRSIGAN_PORT` | `8080` | 对外端口 |
+| `POSTGRES_PASSWORD` | `xrsigan` | 数据库密码，首次启动前设置 |
+| `JWT_SECRET` | 自动生成 | 留空时生成随机密钥，保存在 `app-data` 卷 |
+| `APP_CMS_ENABLED` | `false` | 开启 CMS，`/` 显示官网首页 |
+| `APP_WORKFLOW_ENABLED` | `false` | 开启工作流 |
+| `APP_AI_ENABLED` | `false` | 开启 AI 助手 |
+| `OPENAI_API_KEY` | 空 | AI 模型密钥，也可在管理端配置 |
+
+其他配置可直接加到 `server.environment`，例如 `SPRING_AI_OPENAI_BASE_URL`、`SPRING_AI_OPENAI_CHAT_MODEL`。
+
+### 数据
+
+| 数据卷 | 容器路径 | 内容 |
+|--------|----------|------|
+| `db-data` | `/var/lib/postgresql/data` | 数据库 |
+| `app-data` | `/data` | 上传文件 `uploads/`、知识库文件 `ai-knowledge-uploads/`、向量索引 |
+
+首次启动时，后端会自动执行镜像内的 `init_sigan.sql`。之后开启可选模块，也会自动执行对应的初始化脚本。`docker compose down` 会保留数据卷，`docker compose down -v` 会删除全部数据。
+
+升级时下载新版本的 `docker-compose.yml` 覆盖旧文件，再执行 `docker compose up -d`。
+
+### 发布镜像
+
+修改 `XrSigan-server/pom.xml` 的版本号后推送同名 tag（如 `v2.2.0`），`.github/workflows/release.yml` 会：
+
+1. 检查 tag 与 pom 版本一致，运行后端测试。
+2. 构建 amd64 和 arm64 镜像，推到 `ghcr.io/<owner>/xrsigan-server` 和 `xrsigan-console`。
+3. 用发布的镜像跑一遍冒烟测试。
+4. 创建 GitHub Release，附上自动生成的更新说明和 `docker-compose.yml`。
+
+首次发布后，需要在 GitHub 的 Packages 设置里把两个镜像设为 Public，其他人才能免登录拉取。
+
+## 数据目录与版本号
+
+直接运行 jar 时，上传文件和知识库文件默认在 `~/.xrsigan/`，可用环境变量 `XRSIGAN_DATA_DIR` 修改。
+
+管理端显示的版本号取自构建时的 `pom.xml`。需要自定义时，在系统设置里填写 `system.version`，留空则跟随构建版本。
 
 ## 生产注意
 

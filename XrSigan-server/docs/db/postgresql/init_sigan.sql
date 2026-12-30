@@ -53,7 +53,7 @@ CREATE TABLE users (
     email VARCHAR(100) UNIQUE NOT NULL,
     real_name VARCHAR(100) NOT NULL,
     phone VARCHAR(20),
-    gender INTEGER,
+    gender INTEGER, -- 性别：0女，1男
     position VARCHAR(100),
     org_code VARCHAR(50), -- 第三级（最底层）部门编码
     org_code_1 VARCHAR(50), -- 第二级部门编码
@@ -361,7 +361,7 @@ VALUES (
 -- 插入系统配置
 INSERT INTO system_configs (config_key, config_value, description, value_type, status, created_at, updated_at) VALUES
 ('system.name', 'XrSigan', '系统名称', 'TEXT', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-('system.version', '1.0.0', '系统版本', 'TEXT', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('system.version', '', '系统版本，留空时跟随构建版本', 'TEXT', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 ('approval.auto_assign', 'true', '是否自动分配审批人', 'BOOLEAN', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 ('notification.email_enabled', 'true', '是否启用邮件通知', 'BOOLEAN', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 ('notification.sms_enabled', 'false', '是否启用短信通知', 'BOOLEAN', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
@@ -551,7 +551,7 @@ SET password_changed_at = CURRENT_TIMESTAMP
 WHERE password_changed_at IS NULL;
 
 CREATE TABLE IF NOT EXISTS stored_files (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id CHAR(36) PRIMARY KEY DEFAULT gen_random_uuid()::text,
     original_name VARCHAR(255) NOT NULL,
     stored_path VARCHAR(500) NOT NULL,
     public_url VARCHAR(1000) NOT NULL,

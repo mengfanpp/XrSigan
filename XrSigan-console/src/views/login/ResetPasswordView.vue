@@ -22,7 +22,7 @@ const form = reactive({
 })
 
 const year = computed(() => new Date().getFullYear())
-const versionLabel = computed(() => `v${app.branding.systemVersion || '1.0.0'}`)
+const versionLabel = computed(() => app.branding.systemVersion ? `v${app.branding.systemVersion}` : '')
 const hint = computed(
   () => policy.value?.passwordHint || `密码长度至少 ${policy.value?.passwordMinLength || 6} 位`,
 )

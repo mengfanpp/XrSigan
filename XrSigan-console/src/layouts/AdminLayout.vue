@@ -262,7 +262,7 @@ function onUserSelect(key: string) {
           <div class="truncate text-sm font-semibold text-white">
             {{ app.branding.systemName }}
           </div>
-          <div class="truncate text-xs text-white/50">
+          <div v-if="app.branding.systemVersion" class="truncate text-xs text-white/50">
             v{{ app.branding.systemVersion }}
           </div>
         </div>

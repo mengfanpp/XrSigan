@@ -1,21 +1,25 @@
+# 从源码构建并启动。直接使用已发布镜像的版本见 GitHub Releases 附件。
+# 发布时 .github/scripts/render-release-compose.sh 会把 build 段替换成镜像地址。
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: xrsigan
       POSTGRES_USER: xrsigan
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-xrsigan}
     volumes:
       - db-data:/var/lib/postgresql/data
-      - ./XrSigan-server/docs/db/postgresql/init_sigan.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U xrsigan -d xrsigan"]
+      # 走 TCP，避开首次初始化时只监听 socket 的临时实例
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U xrsigan -d xrsigan"]
       interval: 5s
       timeout: 5s
       retries: 10
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -24,18 +28,27 @@ services:
 
   server:
     build:
-      context: .
-      dockerfile: XrSigan-server/Dockerfile
-      additional_contexts:
-        core: ../XrSigan-core
+      context: ./XrSigan-server
+      args:
+        MAVEN_MIRROR: ${MAVEN_MIRROR:-}
+    restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: postgresql
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       POSTGRES_URL: jdbc:postgresql://db:5432/xrsigan
       POSTGRES_USERNAME: xrsigan
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-xrsigan}
-      JWT_SECRET: ${JWT_SECRET:-xrsigan-docker-dev-only-change-me-please-use-long-secret}
+      # 留空时首次启动自动生成，保存在 app-data 卷
+      JWT_SECRET: ${JWT_SECRET:-}
       REDIS_MAIN_HOST: redis
+      APP_CMS_ENABLED: ${APP_CMS_ENABLED:-false}
+      APP_PORTAL_SERVES_HOME: ${APP_CMS_ENABLED:-false}
+      APP_WORKFLOW_ENABLED: ${APP_WORKFLOW_ENABLED:-false}
+      APP_AI_ENABLED: ${APP_AI_ENABLED:-false}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    volumes:
+      # 上传文件、知识库文件和向量索引
+      - app-data:/data
     depends_on:
       db:
         condition: service_healthy
@@ -47,10 +60,13 @@ services:
   console:
     build:
       context: ./XrSigan-console
+    restart: unless-stopped
     ports:
-      - "8080:80"
+      - "${XRSIGAN_PORT:-8080}:80"
     depends_on:
-      - server
+      server:
+        condition: service_healthy
 
 volumes:
   db-data:
+  app-data:

@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS ai_chat_conversations (
     title VARCHAR(200) NOT NULL,
     agent_profile VARCHAR(32) NULL,
     context_summary LONGTEXT NULL,
-    summary_covered_count INT NOT NULL DEFAULT 0,
+    summary_covered_count INT DEFAULT 0,
     status INT NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

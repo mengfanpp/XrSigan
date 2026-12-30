@@ -160,14 +160,14 @@ app:
       rewrite-query: true
     rag:
       enabled: true
-      store-path: ${user.home}/.xrsigan/ai-vector-store.json
+      store-path: ${XRSIGAN_DATA_DIR:${user.home}/.xrsigan}/ai-vector-store.json
       top-k: 5
       similarity-threshold: 0.45
       force-reindex: false
       auto-reindex: async
       auto-reindex-max-bytes: 2097152
       auto-reindex-max-library-files: 30
-      upload-dir: ${user.home}/.xrsigan/ai-knowledge-uploads
+      upload-dir: ${XRSIGAN_DATA_DIR:${user.home}/.xrsigan}/ai-knowledge-uploads
       max-upload-bytes: 10485760
       embed-timeout-ms: 180000
       embed-batch-size: 24
@@ -175,7 +175,7 @@ app:
         - docs/db
   upload:
     storage: local
-    path: ${UPLOAD_ROOT:${user.home}/.xrsigan/uploads}
+    path: ${UPLOAD_ROOT:${XRSIGAN_DATA_DIR:${user.home}/.xrsigan}/uploads}
     public-url-prefix: /files
     direct-access: false
     max-size: 10485760

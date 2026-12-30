@@ -2,6 +2,7 @@
 -- CMS 模块初始化（可选，app.cms.enabled=true 时使用）
 -- 在已执行 init_sigan.sql 的基础上额外执行本脚本
 -- ============================================
+-- 实体把 UUID 按字符串存储，这里与之一致使用 CHAR(36)。
 
 -- ============================================
 -- 10. CMS 模块（br_cms）— 站点设置存 system_configs JSON，见 cms.site.* 键
@@ -32,7 +33,7 @@ SELECT gen_random_uuid(), 'cms.site.legal',
 WHERE NOT EXISTS (SELECT 1 FROM system_configs WHERE config_key = 'cms.site.legal');
 
 CREATE TABLE IF NOT EXISTS cms_menus (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id CHAR(36) PRIMARY KEY DEFAULT gen_random_uuid()::text,
     code VARCHAR(50) NOT NULL UNIQUE,
     name VARCHAR(100) NOT NULL,
     description VARCHAR(500),
@@ -42,9 +43,9 @@ CREATE TABLE IF NOT EXISTS cms_menus (
 );
 
 CREATE TABLE IF NOT EXISTS cms_menu_items (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    menu_id UUID NOT NULL REFERENCES cms_menus(id) ON DELETE CASCADE,
-    parent_id UUID,
+    id CHAR(36) PRIMARY KEY DEFAULT gen_random_uuid()::text,
+    menu_id CHAR(36) NOT NULL REFERENCES cms_menus(id) ON DELETE CASCADE,
+    parent_id CHAR(36),
     title VARCHAR(100) NOT NULL,
     url_type VARCHAR(20) NOT NULL DEFAULT 'internal',
     url VARCHAR(500) NOT NULL,
@@ -57,7 +58,7 @@ CREATE TABLE IF NOT EXISTS cms_menu_items (
 );
 
 CREATE TABLE IF NOT EXISTS cms_pages (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id CHAR(36) PRIMARY KEY DEFAULT gen_random_uuid()::text,
     slug VARCHAR(100) NOT NULL UNIQUE,
     title VARCHAR(200) NOT NULL,
     content TEXT NOT NULL,
@@ -74,7 +75,7 @@ CREATE TABLE IF NOT EXISTS cms_pages (
 );
 
 CREATE TABLE IF NOT EXISTS cms_faqs (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id CHAR(36) PRIMARY KEY DEFAULT gen_random_uuid()::text,
     question VARCHAR(500) NOT NULL,
     answer TEXT NOT NULL,
     category VARCHAR(100),
@@ -85,7 +86,7 @@ CREATE TABLE IF NOT EXISTS cms_faqs (
 );
 
 CREATE TABLE IF NOT EXISTS cms_links (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id CHAR(36) PRIMARY KEY DEFAULT gen_random_uuid()::text,
     name VARCHAR(100) NOT NULL,
     url VARCHAR(500) NOT NULL,
     logo_url VARCHAR(500),
@@ -97,7 +98,7 @@ CREATE TABLE IF NOT EXISTS cms_links (
 );
 
 CREATE TABLE IF NOT EXISTS cms_articles (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id CHAR(36) PRIMARY KEY DEFAULT gen_random_uuid()::text,
     slug VARCHAR(100) NOT NULL UNIQUE,
     title VARCHAR(200) NOT NULL,
     summary VARCHAR(500),
@@ -118,7 +119,7 @@ CREATE TABLE IF NOT EXISTS cms_articles (
 );
 
 CREATE TABLE IF NOT EXISTS cms_banners (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id CHAR(36) PRIMARY KEY DEFAULT gen_random_uuid()::text,
     title VARCHAR(200),
     image_url VARCHAR(500) NOT NULL,
     link_url VARCHAR(500),

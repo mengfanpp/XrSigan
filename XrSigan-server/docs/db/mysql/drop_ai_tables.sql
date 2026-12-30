@@ -3,6 +3,8 @@
 -- ============================================
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS ai_knowledge_files;
+DROP TABLE IF EXISTS ai_knowledge_libraries;
 DROP TABLE IF EXISTS ai_chat_messages;
 DROP TABLE IF EXISTS ai_chat_conversations;
 SET FOREIGN_KEY_CHECKS = 1;

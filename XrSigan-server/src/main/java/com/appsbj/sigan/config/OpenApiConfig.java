@@ -26,11 +26,11 @@ public class OpenApiConfig {
      * @return OpenAPI 配置对象
      */
     @Bean
-    public OpenAPI customOpenAPI() {
+    public OpenAPI customOpenAPI(AppVersion appVersion) {
         return new OpenAPI()
                 .info(new Info()
                         .title("XrSigan API 文档")
-                        .version("2.1.1")
+                        .version(appVersion.buildVersion())
                         .description("XrSigan REST API 文档\n\n" +
                                 "本系统提供用户权限管理、工作流审批、系统管理等基础功能。\n\n" +
                                 "## 认证说明\n" +

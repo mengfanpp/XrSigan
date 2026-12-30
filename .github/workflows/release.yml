@@ -1,0 +1,161 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      prefix: ${{ steps.meta.outputs.prefix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+
+      - name: Check version
+        id: meta
+        working-directory: XrSigan-server
+        run: |
+          version="$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME 与 pom.xml 版本 $version 不一致"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "prefix=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Test server
+        working-directory: XrSigan-server
+        run: mvn -B test
+
+  images:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - name: server
+            context: XrSigan-server
+          - name: console
+            context: XrSigan-console
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to ghcr.io
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ needs.prepare.outputs.prefix }}-${{ matrix.name }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+  release:
+    needs: [prepare, images]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      packages: read
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      PREFIX: ${{ needs.prepare.outputs.prefix }}
+      COMPOSE_FILE: ${{ github.workspace }}/release/docker-compose.yml
+      COMPOSE_PROJECT_NAME: xrsigan-smoke
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Render Compose file
+        run: |
+          mkdir -p release
+          .github/scripts/render-release-compose.sh "$PREFIX" "$VERSION" > "$COMPOSE_FILE"
+
+      - name: Log in to ghcr.io
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Smoke test published images
+        run: |
+          docker compose up -d --wait --wait-timeout 300
+          .github/scripts/smoke-test.sh "$VERSION"
+
+      - name: Show logs
+        if: failure()
+        run: docker compose logs --no-color --tail 200 || true
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > release/notes.md <<NOTES
+          ## 快速开始
+
+          \`\`\`bash
+          curl -fsSLO https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/docker-compose.yml
+          docker compose up -d
+          \`\`\`
+
+          打开 http://localhost:8080/console/ ，初始账号 \`admin\` / \`aaaaaa\`，登录后请立即修改密码。
+
+          镜像（linux/amd64、linux/arm64）：
+
+          - \`${PREFIX}-server:${VERSION}\`
+          - \`${PREFIX}-console:${VERSION}\`
+
+          NOTES
+
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$COMPOSE_FILE" --clobber
+          else
+            flags=()
+            if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$GITHUB_REF_NAME" "$COMPOSE_FILE" \
+              --verify-tag --title "$GITHUB_REF_NAME" \
+              --notes-file release/notes.md --generate-notes "${flags[@]}"
+          fi

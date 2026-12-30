@@ -2,6 +2,7 @@ package com.appsbj.sigan.controller.api.admin;
 
 import com.appsbj.sigan.base.dto.ApiResponse;
 import com.appsbj.sigan.cms.config.CmsModuleProperties;
+import com.appsbj.sigan.config.AppVersion;
 import com.appsbj.sigan.config.PermissionConfig;
 import com.appsbj.sigan.config.ai.AiModuleProperties;
 import com.appsbj.sigan.dto.UserInfoDto;
@@ -67,6 +68,9 @@ public class AdminBootstrapController {
     @Autowired(required = false)
     private CaptchaService captchaService;
 
+    @Autowired
+    private AppVersion appVersion;
+
     @GetMapping("/public/branding")
     public ResponseEntity<ApiResponse<AdminBrandingDto>> branding() {
         return ResponseEntity.ok(ApiResponse.success("获取成功", buildBranding()));
@@ -96,11 +100,12 @@ public class AdminBootstrapController {
 
     private AdminBrandingDto buildBranding() {
         String systemName = SystemConfigKeys.DEFAULT_SYSTEM_NAME;
-        String systemVersion = SystemConfigKeys.DEFAULT_SYSTEM_VERSION;
+        String configuredVersion = null;
         if (systemConfigService != null) {
             systemName = systemConfigService.getConfigValue(SystemConfigKeys.SYSTEM_NAME, systemName);
-            systemVersion = systemConfigService.getConfigValue(SystemConfigKeys.SYSTEM_VERSION, systemVersion);
+            configuredVersion = systemConfigService.getConfigValue(SystemConfigKeys.SYSTEM_VERSION, null);
         }
+        String systemVersion = appVersion.display(configuredVersion);
         boolean captchaEnabled = captchaService != null && captchaService.isCaptchaEnabled();
         return new AdminBrandingDto(systemName, systemVersion, captchaEnabled);
     }

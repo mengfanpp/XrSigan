@@ -1,0 +1,5 @@
+*
+!pom.xml
+!src
+!docs/db/postgresql/init_*.sql
+!docker-entrypoint.sh
