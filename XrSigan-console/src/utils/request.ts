@@ -1,5 +1,6 @@
 import axios, { type AxiosError, type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios'
 import type { ApiResponse, LoginResult } from '@/types/api'
+import { isLicenseDenied, redirectToLicenseBootstrap } from '@/utils/license'
 import {
   getAccessToken,
   getRefreshToken,
@@ -117,6 +118,9 @@ http.interceptors.response.use(
 
     const message =
       error.response?.data?.message || error.message || '网络请求失败'
+    if (isLicenseDenied(status, message)) {
+      redirectToLicenseBootstrap()
+    }
     return Promise.reject(new Error(message))
   },
 )

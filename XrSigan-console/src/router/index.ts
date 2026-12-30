@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useAppStore } from '@/stores/app'
+import { redirectIfUnlicensed } from '@/utils/license'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -404,6 +405,10 @@ function resolveHome(app: ReturnType<typeof useAppStore>) {
 }
 
 router.beforeEach(async (to) => {
+  if (await redirectIfUnlicensed()) {
+    return false
+  }
+
   const auth = useAuthStore()
   const app = useAppStore()
   if (!auth.bootstrapped) {

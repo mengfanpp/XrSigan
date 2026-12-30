@@ -42,6 +42,10 @@ export default defineConfig(({ mode }) => {
           target: proxyTarget,
           changeOrigin: true,
         },
+        '/license': {
+          target: proxyTarget,
+          changeOrigin: true,
+        },
       },
     },
   }

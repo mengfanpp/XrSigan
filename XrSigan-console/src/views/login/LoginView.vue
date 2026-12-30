@@ -31,6 +31,7 @@ const router = useRouter()
 const route = useRoute()
 const message = useMessage()
 const loading = ref(false)
+const brandingReady = ref(false)
 const captchaLoading = ref(false)
 const captchaId = ref('')
 const captchaImage = ref('')
@@ -64,18 +65,15 @@ async function refreshCaptcha() {
 }
 
 onMounted(async () => {
-  if (!app.branding.systemName) {
-    await app.loadBranding()
-  } else if (app.branding.captchaEnabled === undefined) {
-    await app.loadBranding()
-  }
+  await app.loadBranding()
+  brandingReady.value = true
   if (captchaEnabled.value) {
     await refreshCaptcha()
   }
 })
 
 async function onSubmit() {
-  if (loading.value) return
+  if (loading.value || !brandingReady.value) return
   if (!form.username.trim() || !form.password) {
     message.warning('请输入用户名和密码')
     return
@@ -108,7 +106,11 @@ async function onSubmit() {
     const target = safeInternalPath(requested, home)
     await router.replace(target || home)
   } catch (e) {
-    message.error(e instanceof Error ? e.message : '登录失败')
+    const text = e instanceof Error ? e.message : '登录失败'
+    if (text.includes('验证码') && !captchaEnabled.value) {
+      await app.loadBranding()
+    }
+    message.error(text)
     if (captchaEnabled.value) {
       await refreshCaptcha()
     }
@@ -236,7 +238,14 @@ function fillTestAccount() {
             </RouterLink>
           </div>
 
-          <NButton type="primary" block size="large" attr-type="submit" :loading="loading">
+          <NButton
+            type="primary"
+            block
+            size="large"
+            attr-type="submit"
+            :loading="loading"
+            :disabled="!brandingReady"
+          >
             <template #icon>
               <NIcon><LockClosedOutline /></NIcon>
             </template>
