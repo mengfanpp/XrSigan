@@ -145,6 +145,7 @@ public class ApiAuthController {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("passwordHint", passwordPolicyService.getPasswordHint());
         data.put("passwordMinLength", passwordPolicyService.getPasswordMinLength());
+        data.put("rule", passwordPolicyService.getPasswordRule());
         return ResponseEntity.ok(ApiResponse.success("获取成功", data));
     }
 

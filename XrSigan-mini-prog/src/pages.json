@@ -1,0 +1,78 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "首页",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#1d4ed8",
+        "backgroundColorTop": "#1d4ed8",
+        "backgroundColorBottom": "#f3f6fb",
+        "backgroundTextStyle": "light",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/my/my",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "我的",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#1d4ed8",
+        "backgroundColorTop": "#1d4ed8",
+        "backgroundColorBottom": "#f3f6fb"
+      }
+    },
+    {
+      "path": "pages/login/login",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "登录",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#1d4ed8"
+      }
+    },
+    { "path": "pages/forgot-password/forgot-password", "style": { "navigationBarTitleText": "找回密码" } },
+    { "path": "pages/profile/profile", "style": { "navigationBarTitleText": "个人信息" } },
+    { "path": "pages/profile/edit", "style": { "navigationBarTitleText": "编辑资料" } },
+    { "path": "pages/change-password/change-password", "style": { "navigationBarTitleText": "修改密码" } },
+    {
+      "path": "pages/terms/list",
+      "style": { "navigationBarTitleText": "条款与规则", "enablePullDownRefresh": true }
+    },
+    { "path": "pages/terms/detail", "style": { "navigationBarTitleText": "条款详情" } },
+    { "path": "pages/about/about", "style": { "navigationBarTitleText": "关于" } }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "XrSigan",
+    "navigationBarBackgroundColor": "#f3f6fb",
+    "backgroundColor": "#f3f6fb",
+    "backgroundTextStyle": "dark",
+    "maxWidth": 560,
+    "rpxCalcMaxDeviceWidth": 560,
+    "rpxCalcBaseDeviceWidth": 375,
+    "rpxCalcIncludeWidth": 750
+  },
+  "tabBar": {
+    "color": "#8a94a6",
+    "selectedColor": "#2563eb",
+    "borderStyle": "white",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "static/tabbar/home.png",
+        "selectedIconPath": "static/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/my/my",
+        "text": "我的",
+        "iconPath": "static/tabbar/my.png",
+        "selectedIconPath": "static/tabbar/my-active.png"
+      }
+    ]
+  }
+}

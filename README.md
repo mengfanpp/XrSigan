@@ -1,6 +1,6 @@
 # XrSigan
 
-XrSigan 是一套 Spring Boot 管理端底座：REST API、Vue 管理端，以及可选的官网 CMS 与工作流。
+XrSigan 是一套 Spring Boot 管理端底座：REST API、Vue 管理端、小程序端，以及可选的官网 CMS 与工作流。
 
 `Xr` 取自「祥瑞广泽」，`Sigan` 取自《诗经·小雅·斯干》，寓意先立基础，再建设业务。
 
@@ -11,13 +11,14 @@ XrSigan 是一套 Spring Boot 管理端底座：REST API、Vue 管理端，以�
 | 仓库 | 内容 |
 |------|------|
 | [XrSigan-core](https://github.com/mengfanpp/XrSigan-core) | 公共 Java 库 |
-| [XrSigan](https://github.com/mengfanpp/XrSigan) | 本仓库：`XrSigan-server` + `XrSigan-console` |
+| [XrSigan](https://github.com/mengfanpp/XrSigan) | 本仓库：`XrSigan-server` + `XrSigan-console` + `XrSigan-mini-prog` |
 
 ## 目录
 
 ```
 XrSigan-server/    后端：/api/v1/** 与官网门户
 XrSigan-console/   管理端 SPA，部署路径 /console/
+XrSigan-mini-prog/ 小程序端，支持微信小程序和 H5
 docker-compose.yml 从源码构建并启动整套服务
 ```
 
@@ -51,6 +52,8 @@ cd ../XrSigan-console && npm ci && npm run build
 修改 [XrSigan-core](https://github.com/mengfanpp/XrSigan-core) 时，先在 core 目录执行 `mvn test install`。本机已安装的同版本会优先于 Central。
 
 本地开发时，先启动数据库与 Redis，再启动 server（默认 `8088`）和 console（`npm run dev`，访问 `http://localhost:5173/console/`）。
+
+小程序端在 `XrSigan-mini-prog` 目录执行 `npm ci && npm run dev:h5`，访问 `http://localhost:5174`。微信小程序的调试和构建见 [XrSigan-mini-prog/README.md](XrSigan-mini-prog/README.md)。
 
 默认演示账号仅用于本地开发：`admin` / `aaaaaa`。生产环境请立即修改。
 

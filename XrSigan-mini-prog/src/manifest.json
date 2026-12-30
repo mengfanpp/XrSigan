@@ -1,0 +1,30 @@
+{
+  "name": "XrSigan",
+  "appid": "",
+  "description": "XrSigan 小程序端",
+  "versionName": "2.3.0",
+  "versionCode": "20300",
+  "transformPx": false,
+  "locale": "zh-Hans",
+  "h5": {
+    "title": "XrSigan",
+    "router": {
+      "mode": "hash",
+      "base": "./"
+    }
+  },
+  "mp-weixin": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "minified": true
+    },
+    "usingComponents": true,
+    "lazyCodeLoading": "requiredComponents"
+  },
+  "uniStatistics": {
+    "enable": false
+  },
+  "vueVersion": "3"
+}

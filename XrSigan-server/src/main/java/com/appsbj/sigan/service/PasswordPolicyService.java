@@ -2,11 +2,15 @@ package com.appsbj.sigan.service;
 
 import com.appsbj.sigan.system.entity.SystemConfig;
 import com.appsbj.sigan.system.service.SystemConfigService;
+import com.appsbj.sigan.user.dto.PasswordRuleConfig;
 import com.appsbj.sigan.user.service.PasswordValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * 密码策略相关服务，集中管理策略配置读取逻辑。
@@ -71,5 +75,33 @@ public class PasswordPolicyService {
             logger.warn("读取密码最小长度失败: {}", e.getMessage());
         }
         return DEFAULT_MIN_LENGTH;
+    }
+
+    /**
+     * 完整的密码规则。前端先做 SHA-256 再提交，后端无法校验明文，需要把规则交给前端校验。
+     *
+     * @return 未配置规则时返回 null
+     */
+    public Map<String, Object> getPasswordRule() {
+        if (passwordValidator == null) {
+            return null;
+        }
+        try {
+            PasswordRuleConfig rule = passwordValidator.getPasswordRule();
+            if (rule == null) {
+                return null;
+            }
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("minLength", rule.getMinLength() != null ? rule.getMinLength() : DEFAULT_MIN_LENGTH);
+            result.put("maxLength", rule.getMaxLength());
+            result.put("requireDigit", Boolean.TRUE.equals(rule.getRequireDigit()));
+            result.put("requireLowercase", Boolean.TRUE.equals(rule.getRequireLowercase()));
+            result.put("requireUppercase", Boolean.TRUE.equals(rule.getRequireUppercase()));
+            result.put("requireSpecialChar", Boolean.TRUE.equals(rule.getRequireSpecialChar()));
+            return result;
+        } catch (Exception e) {
+            logger.warn("读取密码规则失败: {}", e.getMessage());
+            return null;
+        }
     }
 }
