@@ -30,7 +30,7 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("XrSigan API 文档")
-                        .version("2.1.0")
+                        .version("2.1.1")
                         .description("XrSigan REST API 文档\n\n" +
                                 "本系统提供用户权限管理、工作流审批、系统管理等基础功能。\n\n" +
                                 "## 认证说明\n" +
