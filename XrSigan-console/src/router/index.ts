@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useAppStore } from '@/stores/app'
+import { useLicenseStore } from '@/stores/license'
 import { redirectIfUnlicensed } from '@/utils/license'
 
 const routes: RouteRecordRaw[] = [
@@ -210,6 +211,12 @@ const routes: RouteRecordRaw[] = [
         name: 'settings-single-session',
         component: () => import('@/views/settings/SingleSessionView.vue'),
         meta: { title: '单设备登录', menu: 'settings' },
+      },
+      {
+        path: 'settings/license',
+        name: 'settings-license',
+        component: () => import('@/views/settings/LicenseView.vue'),
+        meta: { title: '授权信息', menu: 'settings', module: 'license' },
       },
       {
         path: 'operation-logs',
@@ -445,6 +452,15 @@ router.beforeEach(async (to) => {
   }
   if (!isPublic && to.meta.module === 'ai' && !app.aiEnabled) {
     return resolveHome(app)
+  }
+
+  if (!isPublic && app.ready) {
+    const license = useLicenseStore()
+    const loading = license.ensureLoaded()
+    if (to.meta.module === 'license') {
+      await loading
+      if (!license.available) return resolveHome(app)
+    }
   }
 
   const menuKey = typeof to.meta.menu === 'string' ? to.meta.menu : ''

@@ -37,17 +37,21 @@ import {
   PeopleOutline,
   PersonOutline,
   PricetagOutline,
+  RibbonOutline,
   SettingsOutline,
   ShieldCheckmarkOutline,
   SparklesOutline,
 } from '@vicons/ionicons5'
 import { useAuthStore } from '@/stores/auth'
 import { useAppStore } from '@/stores/app'
+import { useLicenseStore } from '@/stores/license'
+import LicenseNotice from '@/components/LicenseNotice.vue'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const app = useAppStore()
+const license = useLicenseStore()
 const collapsed = ref(false)
 
 function icon(comp: unknown) {
@@ -151,6 +155,9 @@ const menuOptions = computed<MenuOption[]>(() => {
     systemChildren.push({ label: '登录限流', key: 'settings-login-ratelimit', icon: icon(SettingsOutline) })
     systemChildren.push({ label: '单设备登录', key: 'settings-single-session', icon: icon(SettingsOutline) })
     systemChildren.push({ label: '系统设置', key: 'settings', icon: icon(SettingsOutline) })
+    if (license.available) {
+      systemChildren.push({ label: '授权信息', key: 'settings-license', icon: icon(RibbonOutline) })
+    }
   }
   if (systemChildren.length) {
     items.push({
@@ -174,6 +181,7 @@ const activeKey = computed(() => {
   if (path.startsWith('/organizations')) return 'organizations'
   if (path.startsWith('/settings/login-ratelimit')) return 'settings-login-ratelimit'
   if (path.startsWith('/settings/single-session')) return 'settings-single-session'
+  if (path.startsWith('/settings/license')) return 'settings-license'
   if (path.startsWith('/settings')) return 'settings'
   if (path.startsWith('/cms/links')) return 'cms/links'
   if (path.startsWith('/cms/banners')) return 'cms/banners'
@@ -291,6 +299,7 @@ function onUserSelect(key: string) {
           </NButton>
         </NDropdown>
       </NLayoutHeader>
+      <LicenseNotice />
       <NLayoutContent
         content-style="padding: 24px 32px 32px;"
         class="min-h-[calc(100vh-56px)] bg-slate-100/70"

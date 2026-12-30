@@ -2,6 +2,7 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { loginApi, logoutApi } from '@/api/auth'
 import { useAppStore } from '@/stores/app'
+import { useLicenseStore } from '@/stores/license'
 import type { UserInfo } from '@/types/api'
 import { sha256Hex } from '@/utils/hash'
 import {
@@ -88,6 +89,7 @@ export const useAuthStore = defineStore('auth', () => {
     accessToken.value = null
     user.value = null
     useAppStore().reset()
+    useLicenseStore().reset()
   }
 
   return {

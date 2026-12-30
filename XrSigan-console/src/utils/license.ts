@@ -1,7 +1,15 @@
 const BOOTSTRAP_PAGE = '/license/bootstrap.html'
 
 type LicenseStatus = {
+  enabled?: boolean
   valid?: boolean
+}
+
+let enterpriseBackend = false
+
+/** 最近一次检查是否确认后端为企业包 */
+export function isEnterpriseBackend(): boolean {
+  return enterpriseBackend
 }
 
 /**
@@ -20,6 +28,7 @@ export async function redirectIfUnlicensed(): Promise<boolean> {
       return false
     }
     const body = (await response.json()) as LicenseStatus
+    enterpriseBackend = body?.enabled === true
     if (body?.valid === false) {
       window.location.replace(BOOTSTRAP_PAGE)
       return true
@@ -32,6 +41,24 @@ export async function redirectIfUnlicensed(): Promise<boolean> {
 
 export function isLicenseDenied(status: number | undefined, message: string | undefined): boolean {
   return status === 403 && Boolean(message?.includes('License validation failed'))
+}
+
+function pad(n: number) {
+  return String(n).padStart(2, '0')
+}
+
+export function formatLicenseDate(value?: string | null, withTime = false): string {
+  if (!value) return '—'
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return value
+  const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  return withTime ? `${date} ${pad(d.getHours())}:${pad(d.getMinutes())}` : date
+}
+
+export function licenseExpiryMessage(expiresAt?: string | null, remainingDays?: number | null): string {
+  const date = formatLicenseDate(expiresAt)
+  if (!remainingDays) return `授权已于 ${date} 到期，请尽快更新授权`
+  return `授权将于 ${date} 到期，还剩 ${remainingDays} 天，请及时续期`
 }
 
 export function redirectToLicenseBootstrap(): void {
