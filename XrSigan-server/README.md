@@ -6,7 +6,7 @@ XrSigan 后端：`/api/v1/**` REST API，以及可选的 Thymeleaf 官网门户�
 
 ## 构建
 
-`com.appsbj:sigan-* :2.0.0` 已在 Maven Central。直接打包即可：
+`com.appsbj:sigan-*` 已在 Maven Central。直接打包即可：
 
 ```bash
 mvn -DskipTests package

@@ -9,7 +9,7 @@
 - Node.js 20.19+
 - MySQL 或 PostgreSQL，以及 Redis
 
-只构建本仓库时，Maven 会从 Central 拉取 `com.appsbj:sigan-* :2.0.0`：
+只构建本仓库时，Maven 会从 Central 拉取 `com.appsbj:sigan-*`：
 
 ```bash
 git clone https://github.com/mengfanpp/XrSigan.git
@@ -18,7 +18,7 @@ cd XrSigan/XrSigan-server && mvn -DskipTests package
 cd ../XrSigan-console && npm ci && npm run build
 ```
 
-修改核心库时，先 clone [XrSigan-core](https://github.com/mengfanpp/XrSigan-core) 并执行 `mvn test install`。GitHub Actions 仍检出 core 源码再安装，用来验证当前提交，而不是已发布的 jar。
+修改核心库时，先 clone [XrSigan-core](https://github.com/mengfanpp/XrSigan-core) 并执行 `mvn test install`。GitHub Actions 按 `XrSigan-server/pom.xml` 中的版本从 Maven Central 拉取核心库，所以核心库改动要先发布到 Central，再在本仓库升级对应版本。
 
 本地开发默认后端 `8088`，管理端 `http://localhost:5173/console/`。
 

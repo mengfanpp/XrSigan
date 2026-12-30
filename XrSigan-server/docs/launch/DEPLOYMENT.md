@@ -10,7 +10,7 @@
 
 ## 本地源码
 
-`com.appsbj:sigan-* :2.0.0` 已发布到 Maven Central，构建 server 时会自动下载：
+`com.appsbj:sigan-*` 已发布到 Maven Central，构建 server 时会自动下载：
 
 ```bash
 cd XrSigan/XrSigan-server && mvn -DskipTests package

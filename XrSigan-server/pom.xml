@@ -7,7 +7,7 @@
 
     <groupId>com.appsbj</groupId>
     <artifactId>web-sigan</artifactId>
-    <version>2.0.0</version>
+    <version>2.1.0</version>
     <packaging>jar</packaging>
 
     <name>XrSigan Server</name>
@@ -21,7 +21,7 @@
         <postgresql.version>42.7.1</postgresql.version>
         <mysql.version>8.0.33</mysql.version>
         <jwt.version>0.12.3</jwt.version>
-        <!-- XrSigan-core 各模块版本；2.0.0 已在 Maven Central，本地 install 同版本时优先 -->
+        <!-- XrSigan-core 各模块版本；CI 和用户构建都按这里的版本从 Maven Central 拉取，本地 install 同版本时优先 -->
         <sigan.lib.version>2.0.0</sigan.lib.version>
         <sigan.lib.security.api.version>2.0.0</sigan.lib.security.api.version>
         <sigan.lib.workflow.version>2.0.0</sigan.lib.workflow.version>
@@ -32,7 +32,7 @@
         <sigan.lib.user.version>2.0.0</sigan.lib.user.version>
 
         <aliyun.oss.version>3.18.1</aliyun.oss.version>
-        <!-- Spring AI 2.1.x ↔ Boot 4.2.x；与 sigan-lib 2.0.0 同号不同物 -->
+        <!-- Spring AI 2.1.x ↔ Boot 4.2.x；与 XrSigan 自身版本号无关 -->
         <spring-ai.version>2.1.1</spring-ai.version>
     </properties>
 

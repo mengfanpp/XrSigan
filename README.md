@@ -24,7 +24,7 @@ XrSigan-console/   管理端 SPA，部署路径 /console/
 
 需要 JDK 17+、Maven 3.8+、Node.js 20.19+。
 
-公共库 `com.appsbj:sigan-* :2.0.0` 已发布到 [Maven Central](https://repo1.maven.org/maven2/com/appsbj/)。只构建本仓库时，Maven 会直接拉取这些依赖：
+公共库 `com.appsbj:sigan-*` 已发布到 [Maven Central](https://repo1.maven.org/maven2/com/appsbj/)。只构建本仓库时，Maven 会直接拉取这些依赖：
 
 ```bash
 git clone https://github.com/mengfanpp/XrSigan.git
