@@ -28,7 +28,7 @@
         <sigan.lib.web.version>2.0.0</sigan.lib.web.version>
         <sigan.lib.system.version>2.0.0</sigan.lib.system.version>
         <sigan.lib.security.version>2.0.0</sigan.lib.security.version>
-        <sigan.lib.util.redis.version>2.0.0</sigan.lib.util.redis.version>
+        <sigan.lib.util.redis.version>2.1.0</sigan.lib.util.redis.version>
         <sigan.lib.user.version>2.0.0</sigan.lib.user.version>
 
         <aliyun.oss.version>3.18.1</aliyun.oss.version>

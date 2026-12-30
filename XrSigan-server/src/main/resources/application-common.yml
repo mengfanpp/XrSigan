@@ -79,6 +79,11 @@ redis:
     sentinel: false
   sentinel:
     masterName: mymaster
+    password:
+  pool:
+    maxTotal: 100
+    maxIdle: 20
+    minIdle: 5
 
 login:
   verification:

@@ -178,32 +178,24 @@ public class ForgotPasswordService {
             return "系统配置错误：Redis未启用，请联系管理员";
         }
         
-        // 验证验证码
+        // 原子取出并删除验证码，避免并发提交同一验证码时两次都通过
         String codeKey = REDIS_KEY_PREFIX_VERIFICATION_CODE + email;
         String storedCode;
         try {
-            storedCode = RedisUtil.getString(codeKey);
+            storedCode = RedisUtil.getAndDelete(codeKey);
         } catch (Exception e) {
             logger.error("读取忘记密码验证码失败 - 邮箱: {}", email, e);
             return "系统繁忙，请稍后重试";
         }
-        
+
         if (storedCode == null) {
             logger.warn("重置密码失败：验证码已过期或不存在 - {}", email);
             return "验证码已过期，请重新获取";
         }
-        
+
         if (!storedCode.equals(verificationCode)) {
             logger.warn("重置密码失败：验证码错误 - {}", email);
             return "验证码错误，请重新输入";
-        }
-        
-        // 验证通过，删除验证码（防止重复使用）
-        try {
-            RedisUtil.deleteKey(codeKey);
-        } catch (Exception e) {
-            logger.error("删除忘记密码验证码失败 - 邮箱: {}", email, e);
-            return "系统繁忙，请稍后重试";
         }
         
         // 更新密码
