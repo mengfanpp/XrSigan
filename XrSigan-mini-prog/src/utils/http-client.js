@@ -5,7 +5,10 @@ export const ErrorCode = {
   DISABLED: 'AccountDisabled',
   PASSWORD_EXPIRED: 'PasswordExpired',
   SESSION_ENDED: 'SessionEnded',
+  LICENSE: 'LicenseInvalid',
 }
+
+export const LICENSE_DENIED_MESSAGE = '系统授权已失效，请联系管理员更新授权'
 
 const MESSAGES = {
   [ErrorCode.KICKED]: '账号已在其他设备登录，请重新登录',
@@ -31,7 +34,23 @@ function isApiResponse(body) {
   return !!body && typeof body === 'object' && typeof body.success === 'boolean'
 }
 
+function bodyText(body) {
+  if (typeof body === 'string') return body
+  if (body && typeof body === 'object') {
+    return [body.message, body.error, body.msg].filter((v) => typeof v === 'string').join(' ')
+  }
+  return ''
+}
+
+/** 企业版授权失效时，业务接口返回 403 且正文含 License validation failed */
+export function isLicenseDenied(status, body) {
+  return status === 403 && bodyText(body).includes('License validation failed')
+}
+
 function toError(status, body) {
+  if (isLicenseDenied(status, body)) {
+    return new ApiError(LICENSE_DENIED_MESSAGE, { status, code: ErrorCode.LICENSE })
+  }
   if (isApiResponse(body)) {
     return new ApiError(body.message || '请求失败', { status, code: body.errorCode || body.code || '' })
   }

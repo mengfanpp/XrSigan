@@ -32,9 +32,10 @@ cd ../XrSigan-mini-prog && npm ci && npm test && npm run build:h5
 
 ## CI 与发布
 
-推送到 `main` 或提交 PR 时，CI 会运行后端测试、构建前端，并用 Compose 启动整套服务做冒烟测试。本地可以这样复现：
+推送到 `main` 或提交 PR 时，CI 会运行后端测试、构建管理端和小程序，并用 Compose 启动整套服务做冒烟测试。本地可以这样复现：
 
 ```bash
+(cd XrSigan-mini-prog && npm ci && npm test && npm run build:h5 && VITE_MP_API_BASE_URL=https://example.com npm run build:mp-weixin)
 export COMPOSE_PROJECT_NAME=xrsigan-smoke XRSIGAN_PORT=18080
 docker compose up -d --build --wait
 .github/scripts/smoke-test.sh

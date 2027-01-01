@@ -20,6 +20,12 @@
     </view>
 
     <view class="hero-overlap">
+      <view v-if="bootError" class="section">
+        <view class="card">
+          <xr-state type="error" compact :title="bootError" action="重新加载" @action="reloadHome" />
+        </view>
+      </view>
+
       <view class="section">
         <view class="card">
           <view v-if="!user.isLoggedIn" class="account">
@@ -31,7 +37,7 @@
             <view class="btn-small" hover-class="pressed" @click="goLogin()">登录</view>
           </view>
           <xr-state
-            v-else-if="userError && !user.ready"
+            v-else-if="userError && !user.ready && userError !== bootError"
             type="error"
             compact
             :title="userError"
@@ -158,6 +164,7 @@ const user = useUserStore()
 
 const hello = ref(greeting())
 const today = ref(todayText())
+const bootError = ref('')
 const userError = ref('')
 const terms = ref([])
 const termsLoading = ref(true)
@@ -248,18 +255,31 @@ async function loadTerms() {
   }
 }
 
-onShow(async () => {
+async function loadHome() {
   hello.value = greeting()
   today.value = todayText()
-  loadUser()
-  loadTerms()
-  await app.loadBranding().catch(() => {})
-  loadCms()
+  const branding = app.loadBranding().then(
+    () => {
+      bootError.value = ''
+    },
+    (e) => {
+      if (!isHandledError(e)) bootError.value = e.message
+    },
+  )
+  await Promise.all([loadUser(), loadTerms(), branding])
+  await loadCms()
+}
+
+async function reloadHome() {
+  await loadHome()
+}
+
+onShow(() => {
+  loadHome()
 })
 
 onPullDownRefresh(async () => {
-  await app.loadBranding().catch(() => {})
-  await Promise.all([loadUser(), loadTerms(), loadCms()])
+  await loadHome()
   uni.stopPullDownRefresh()
 })
 </script>

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ApiError, ErrorCode, createHttpClient } from '../src/utils/http-client.js'
+import { ApiError, ErrorCode, LICENSE_DENIED_MESSAGE, createHttpClient } from '../src/utils/http-client.js'
 import { validateNewPassword } from '../src/utils/password.js'
 import { sanitizeHtml, stripLeadingTitle } from '../src/utils/rich-text.js'
 import { ICONS, iconSrc } from '../src/utils/icons.js'
@@ -147,6 +147,28 @@ test('公开接口密码过期不跳转改密', async () => {
   })
   await assert.rejects(client.request({ url: '/api/v1/cms/site', auth: false }), { code: ErrorCode.PASSWORD_EXPIRED })
   assert.deepEqual(expired, [])
+})
+
+test('企业授权失效时给出中文提示', async () => {
+  const { get } = setup(() => ({ status: 403, body: { message: 'License validation failed' } }))
+  await assert.rejects(get(), { message: LICENSE_DENIED_MESSAGE, code: ErrorCode.LICENSE, status: 403 })
+
+  const client = createHttpClient({
+    send: async () => ({ status: 403, body: 'License validation failed' }),
+    session: {
+      getToken: () => '',
+      getRefreshToken: () => '',
+      isExpiringSoon: () => false,
+      save: () => {},
+      clear: () => {},
+    },
+    onSessionEnd: () => {},
+    onPasswordExpired: () => {},
+  })
+  await assert.rejects(
+    client.request({ url: '/api/v1/public/branding', auth: false }),
+    { message: LICENSE_DENIED_MESSAGE, code: ErrorCode.LICENSE },
+  )
 })
 
 test('读取全局异常处理返回的错误信息', async () => {

@@ -53,7 +53,7 @@ cd ../XrSigan-console && npm ci && npm run build
 
 本地开发时，先启动数据库与 Redis，再启动 server（默认 `8088`）和 console（`npm run dev`，访问 `http://localhost:5173/console/`）。
 
-小程序端在 `XrSigan-mini-prog` 目录执行 `npm ci && npm run dev:h5`，访问 `http://localhost:5174`。微信小程序的调试和构建见 [XrSigan-mini-prog/README.md](XrSigan-mini-prog/README.md)。
+小程序端在 `XrSigan-mini-prog` 目录执行 `npm ci && npm run dev:h5`，访问 `http://localhost:5174`。生产部署、微信小程序的调试和构建见 [XrSigan-mini-prog/README.md](XrSigan-mini-prog/README.md)。
 
 默认演示账号仅用于本地开发：`admin` / `aaaaaa`。生产环境请立即修改。
 
@@ -66,7 +66,7 @@ docker compose up -d --build
 
 浏览器打开 `http://localhost:8080/console/`。端口、数据库密码和可选模块通过同目录的 `.env` 配置，参考 [.env.example](.env.example)。
 
-CMS 默认关闭，此时 `/` 会跳转到管理端。启用 CMS 后，官网由 `XrSigan-server` 提供。
+CMS 默认关闭，此时 `/` 会跳转到管理端。启用 CMS 后，官网由 `XrSigan-server` 提供。H5 和微信小程序按 [小程序说明](XrSigan-mini-prog/README.md) 单独构建部署。
 
 ## 默认开关
 

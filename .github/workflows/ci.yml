@@ -26,9 +26,11 @@ jobs:
       - name: Set up Node.js 20
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 20.19
           cache: npm
-          cache-dependency-path: XrSigan-console/package-lock.json
+          cache-dependency-path: |
+            XrSigan-console/package-lock.json
+            XrSigan-mini-prog/package-lock.json
 
       # XrSigan-core artifacts come from Maven Central at the versions pinned in pom.xml.
       - name: Test and package server
@@ -40,6 +42,16 @@ jobs:
         run: |
           npm ci
           npm run build
+
+      - name: Test and build mini program
+        working-directory: XrSigan-mini-prog
+        env:
+          VITE_MP_API_BASE_URL: https://example.com
+        run: |
+          npm ci
+          npm test
+          npm run build:h5
+          npm run build:mp-weixin
 
   smoke:
     runs-on: ubuntu-latest

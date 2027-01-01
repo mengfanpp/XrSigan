@@ -46,14 +46,62 @@ npm test
 
 H5 默认请求同域的 `/api`，由 Nginx 托管静态文件并代理 `/api` 和 `/files`。页面使用 hash 路由，可以放在任意子路径下。
 
-构建微信小程序前，在 `.env.production.local` 中填写：
+## 部署
+
+社区版 Compose 提供管理端和后端。小程序端单独构建后部署。登录态在 HttpOnly Cookie 里，H5 与后端同域部署，微信小程序使用已配置的 HTTPS API 域名。
+
+### H5
+
+```bash
+npm ci
+npm run build:h5
+```
+
+把 `dist/build/h5` 交给 Nginx（或其他静态服务器），并把 `/api`、`/files` 代理到后端。生产环境打开 HTTPS。示例：
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name h5.example.com;
+    # ssl_certificate / ssl_certificate_key 按站点配置
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:8088;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /files/ {
+        proxy_pass http://127.0.0.1:8088;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location / {
+        root /var/www/xrsigan-h5;
+        try_files $uri $uri/ /index.html;
+    }
+}
+```
+
+`VITE_API_BASE_URL` 保持为空，让浏览器按同域带上 Cookie。若 H5 与 API 分属不同域名，把 H5 的来源加入后端 `app.cors.allowed-origin-patterns`（或环境变量 `CORS_ALLOWED_ORIGIN_PATTERNS`），并确认 Cookie 的 SameSite 允许该来源。
+
+### 微信小程序
+
+构建前在 `.env.production.local` 中填写：
 
 ```ini
 VITE_MP_API_BASE_URL=https://api.example.com
 VITE_MP_WEIXIN_APPID=wx1234567890abcdef
 ```
 
-并把该域名加入微信公众平台的 request 合法域名。Banner 和文章封面如果使用外链图片，还要把对应域名加入 downloadFile 合法域名。
+`VITE_MP_API_BASE_URL` 必须是 HTTPS，且不要带路径。用微信开发者工具导入 `dist/build/mp-weixin`，上传后提交审核。在微信公众平台把该域名加入 request 合法域名。Banner 和文章封面如果使用外链图片，还要把对应域名加入 downloadFile 合法域名。真机和体验版不会走开发者工具的“不校验合法域名”。
+
+### 企业版授权
+
+企业版授权失效时，业务接口返回 403。小程序会提示「系统授权已失效，请联系管理员更新授权」。管理员到 `/license/bootstrap.html` 或管理端「授权信息」更新授权。
 
 ## 权限
 

@@ -37,6 +37,8 @@ mysql -u xrsigan -p xrsigan < docs/db/mysql/init_sigan.sql
 
 管理端开发：`XrSigan-console` 执行 `npm run dev`，打开 `http://localhost:5173/console/`。
 
+小程序端：`XrSigan-mini-prog` 执行 `npm ci && npm run dev:h5`，打开 `http://localhost:5174`。生产部署见下文「小程序与 H5」。
+
 ## Docker Compose
 
 ### 使用已发布的镜像
@@ -56,7 +58,21 @@ docker compose up -d --build
 
 core 依赖从 Maven Central 拉取。需要换镜像源时设置 `MAVEN_MIRROR`，例如 `MAVEN_MIRROR=https://maven.aliyun.com/repository/central docker compose build`。
 
-两种方式都访问 `http://localhost:8080/console/`，初始账号 `admin` / `aaaaaa`。
+两种方式都访问 `http://localhost:8080/console/`，初始账号 `admin` / `aaaaaa`。小程序 H5 和微信包按下文单独构建部署。
+
+## 小程序与 H5
+
+H5 和微信小程序对接同一套后端 API。登录态使用 HttpOnly Cookie。H5 必须与后端同域，由反向代理把 `/api` 和 `/files` 转到后端；微信小程序必须配置 HTTPS 合法域名。
+
+```bash
+cd XrSigan/XrSigan-mini-prog
+npm ci
+npm run build:h5
+# 微信小程序：先在 .env.production.local 填写 VITE_MP_API_BASE_URL 和 AppID
+npm run build:mp-weixin
+```
+
+H5 产物在 `dist/build/h5`，微信包在 `dist/build/mp-weixin`。Nginx 示例、合法域名和企业版授权失效时的提示见 [XrSigan-mini-prog/README.md](../../../XrSigan-mini-prog/README.md)。
 
 ### 配置
 
