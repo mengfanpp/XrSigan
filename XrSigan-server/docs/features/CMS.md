@@ -66,11 +66,11 @@ CMS 开启后，未登录也可访问 `/api/v1/cms/**`。`/api/v1/public/brandin
 |------|------|
 | `GET /api/v1/cms/site` | 站点名称、标语、联系方式和版权信息 |
 | `GET /api/v1/cms/banners` | 已发布 Banner，默认首页位置 |
-| `GET /api/v1/cms/articles` | 已发布文章列表，不含正文。支持 `category`、`page`、`size` |
+| `GET /api/v1/cms/articles` | 已发布文章列表，不含正文。支持 `category`、`page`、`size`。未知分类返回 400 |
 | `GET /api/v1/cms/articles/latest` | 最新文章，`limit` 默认 5 |
-| `GET /api/v1/cms/articles/{slug}` | 文章详情，正文已做 HTML 清洗 |
+| `GET /api/v1/cms/articles/{slug}` | 文章详情，正文已做 HTML 清洗。不存在时返回 404 |
 | `GET /api/v1/cms/pages` | 已发布单页列表 |
-| `GET /api/v1/cms/pages/{slug}` | 单页详情，正文已做 HTML 清洗 |
+| `GET /api/v1/cms/pages/{slug}` | 单页详情，正文已做 HTML 清洗。不存在时返回 404 |
 | `GET /api/v1/cms/faqs` | 已发布常见问题 |
 
 小程序在 CMS 开启时使用这些接口展示首页内容、资讯、单页和常见问题。

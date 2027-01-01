@@ -36,6 +36,8 @@ export default defineConfig(({ mode, command }) => {
       proxy: {
         '/api': { target, changeOrigin: true },
         '/files': { target, changeOrigin: true },
+        '/links': { target, changeOrigin: true },
+        '/sitemap': { target, changeOrigin: true },
       },
     },
   }

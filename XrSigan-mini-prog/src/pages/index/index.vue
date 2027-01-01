@@ -218,20 +218,21 @@ async function loadCms() {
   }
   cmsLoading.value = true
   cmsError.value = ''
-  try {
-    const [siteData, bannerData, articleData] = await Promise.all([
-      fetchCmsSite(),
-      fetchCmsBanners(),
-      fetchLatestArticles(5),
-    ])
-    site.value = siteData
-    banners.value = bannerData || []
-    articles.value = articleData || []
-  } catch (e) {
-    cmsError.value = e.message
-  } finally {
-    cmsLoading.value = false
+  const [siteResult, bannerResult, articleResult] = await Promise.allSettled([
+    fetchCmsSite(),
+    fetchCmsBanners(),
+    fetchLatestArticles(5),
+  ])
+  site.value = siteResult.status === 'fulfilled' ? siteResult.value : null
+  banners.value = bannerResult.status === 'fulfilled' ? bannerResult.value || [] : []
+  if (articleResult.status === 'fulfilled') {
+    articles.value = articleResult.value || []
+  } else {
+    cmsError.value = articleResult.reason && articleResult.reason.message
+      ? articleResult.reason.message
+      : '加载失败'
   }
+  cmsLoading.value = false
 }
 
 async function loadTerms() {

@@ -10,11 +10,24 @@
         <rich-text v-if="content" class="article-body" :nodes="content" user-select />
         <xr-state v-else compact title="暂无内容" />
       </view>
-      <view v-if="slug === 'contact' && site" class="card card-list contact">
-        <xr-cell v-if="site.contactPhone" title="电话" :value="site.contactPhone" strong />
-        <xr-cell v-if="site.contactEmail" title="邮箱" :value="site.contactEmail" strong />
-        <xr-cell v-if="site.contactAddress" title="地址" :value="site.contactAddress" strong />
-        <xr-cell v-if="site.contactWechat" title="微信" :value="site.contactWechat" strong last />
+      <xr-state
+        v-if="slug === 'contact' && siteError"
+        class="contact"
+        type="error"
+        compact
+        :title="siteError"
+        action="重试"
+        @action="loadSite"
+      />
+      <view v-else-if="slug === 'contact' && contactRows.length" class="card card-list contact">
+        <xr-cell
+          v-for="(row, i) in contactRows"
+          :key="row.title"
+          :title="row.title"
+          :value="row.value"
+          strong
+          :last="i === contactRows.length - 1"
+        />
       </view>
     </template>
   </view>
@@ -23,6 +36,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import { requireCms } from '@/composables/useCmsGuard'
 import { fetchCmsPage, fetchCmsSite } from '@/api/cms'
 import { API_BASE_URL } from '@/utils/config'
 import { formatDate } from '@/utils/format'
@@ -33,20 +47,41 @@ const item = ref(null)
 const site = ref(null)
 const loading = ref(true)
 const error = ref('')
+const siteError = ref('')
 let slug = ''
 
 const content = computed(() =>
   item.value ? sanitizeHtml(stripLeadingTitle(item.value.content, item.value.title), API_BASE_URL).trim() : '',
 )
+const contactRows = computed(() => {
+  const data = site.value || {}
+  return [
+    { title: '电话', value: data.contactPhone },
+    { title: '邮箱', value: data.contactEmail },
+    { title: '地址', value: data.contactAddress },
+    { title: '微信', value: data.contactWechat },
+  ].filter((row) => row.value)
+})
+
+async function loadSite() {
+  siteError.value = ''
+  try {
+    site.value = await fetchCmsSite()
+  } catch (e) {
+    site.value = null
+    siteError.value = e.message
+  }
+}
 
 async function load() {
   loading.value = true
   error.value = ''
+  siteError.value = ''
   try {
     if (!slug) throw new Error('缺少页面参数')
     item.value = await fetchCmsPage(slug)
     if (item.value && item.value.title) uni.setNavigationBarTitle({ title: item.value.title })
-    if (slug === 'contact') site.value = await fetchCmsSite()
+    if (slug === 'contact') await loadSite()
   } catch (e) {
     error.value = e.message
   } finally {
@@ -54,7 +89,8 @@ async function load() {
   }
 }
 
-onLoad((query = {}) => {
+onLoad(async (query = {}) => {
+  if (!(await requireCms())) return
   slug = decodeParam(query.slug)
   load()
 })

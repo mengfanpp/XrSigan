@@ -27,14 +27,17 @@
           <view v-if="item.summary" class="summary">{{ item.summary }}</view>
         </view>
       </view>
-      <view class="more">{{ hasMore ? (loading ? '加载中…' : '上拉加载更多') : '没有更多了' }}</view>
+      <view class="more" hover-class="pressed" @click="retryMore">
+        {{ moreText }}
+      </view>
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { onLoad, onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
+import { requireCms } from '@/composables/useCmsGuard'
 import { fetchArticles } from '@/api/cms'
 import { ARTICLE_CATEGORIES, openArticle } from '@/utils/cms'
 import { formatDate } from '@/utils/format'
@@ -47,6 +50,13 @@ const hasMore = ref(false)
 const loading = ref(false)
 const error = ref('')
 let loadSeq = 0
+let cmsReady = false
+
+const moreText = computed(() => {
+  if (error.value && items.value.length) return error.value + '，点击重试'
+  if (hasMore.value) return loading.value ? '加载中…' : '上拉加载更多'
+  return '没有更多了'
+})
 
 async function load(reset) {
   if (loading.value && !reset) return
@@ -73,6 +83,10 @@ function reload() {
   return load(true)
 }
 
+function retryMore() {
+  if (error.value && items.value.length) load(false)
+}
+
 function switchCategory(value) {
   if (category.value === value) return
   category.value = value
@@ -80,13 +94,16 @@ function switchCategory(value) {
   load(true)
 }
 
-onLoad(() => load(true))
+onLoad(async () => {
+  cmsReady = await requireCms()
+  if (cmsReady) load(true)
+})
 onPullDownRefresh(async () => {
-  await load(true)
+  if (cmsReady) await load(true)
   uni.stopPullDownRefresh()
 })
 onReachBottom(() => {
-  if (hasMore.value) load(false)
+  if (cmsReady && hasMore.value && !error.value) load(false)
 })
 </script>
 

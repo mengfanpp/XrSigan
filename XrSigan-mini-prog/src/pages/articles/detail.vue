@@ -20,6 +20,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import { requireCms } from '@/composables/useCmsGuard'
 import { fetchArticle } from '@/api/cms'
 import { API_BASE_URL } from '@/utils/config'
 import { formatDate } from '@/utils/format'
@@ -48,7 +49,8 @@ async function load() {
   }
 }
 
-onLoad((query = {}) => {
+onLoad(async (query = {}) => {
+  if (!(await requireCms())) return
   slug = decodeParam(query.slug)
   load()
 })

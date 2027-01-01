@@ -1,3 +1,5 @@
+import { API_BASE_URL } from './config'
+import { resolveCmsLink } from './cms-link'
 import { ROUTES, go } from './nav'
 import { toast } from './feedback'
 
@@ -18,53 +20,52 @@ export function openCmsPage(slug) {
 
 /** 把官网路径映射到小程序页面。外链在小程序里无法直接打开 */
 export function openCmsLink(url) {
-  const path = portalPath(url)
-  if (!path) {
-    if (/^https?:\/\//i.test(url || '')) {
-      let opened = false
-      // #ifdef H5
-      window.open(url, '_blank', 'noopener,noreferrer')
-      opened = true
-      // #endif
-      if (!opened) toast('请在浏览器中打开该链接')
-    }
-    return
-  }
-  if (path === '/' || path === '') {
+  const target = resolveCmsLink(url)
+  if (target.type === 'home') {
     go(ROUTES.home)
     return
   }
-  if (path === '/articles') {
+  if (target.type === 'articles') {
     go(ROUTES.articles)
     return
   }
-  const article = /^\/articles\/([^/]+)$/.exec(path)
-  if (article) {
-    go(`${ROUTES.articleDetail}?slug=${encodeURIComponent(decodeURIComponent(article[1]))}`)
+  if (target.type === 'article') {
+    go(`${ROUTES.articleDetail}?slug=${encodeURIComponent(target.slug)}`)
     return
   }
-  if (path === '/faq') {
+  if (target.type === 'faq') {
     go(ROUTES.faq)
     return
   }
-  if (path === '/about' || path === '/contact') {
-    openCmsPage(path.slice(1))
+  if (target.type === 'page') {
+    openCmsPage(target.slug)
     return
   }
-  const page = /^\/page\/([^/]+)$/.exec(path)
-  if (page) {
-    openCmsPage(decodeURIComponent(page[1]))
+  if (target.type === 'portal') {
+    openPortal(target.path)
     return
   }
-  toast('暂不支持打开该链接')
+  if (target.type === 'external') {
+    openExternal(target.url)
+    return
+  }
+  if (target.type === 'unsupported') toast('暂不支持打开该链接')
 }
 
-function portalPath(url) {
-  if (!url) return ''
-  let path = String(url).trim()
-  if (/^https?:\/\//i.test(path)) return ''
-  const q = path.indexOf('?')
-  if (q >= 0) path = path.slice(0, q)
-  path = path.replace(/^\/portal(?=\/|$)/, '') || '/'
-  return path.startsWith('/') ? path : ''
+function openExternal(url) {
+  let opened = false
+  // #ifdef H5
+  window.open(url, '_blank', 'noopener,noreferrer')
+  opened = true
+  // #endif
+  if (!opened) toast('请在浏览器中打开该链接')
+}
+
+function openPortal(path) {
+  let opened = false
+  // #ifdef H5
+  window.open((API_BASE_URL || '') + path, '_blank', 'noopener,noreferrer')
+  opened = true
+  // #endif
+  if (!opened) toast('请在官网查看该页面')
 }

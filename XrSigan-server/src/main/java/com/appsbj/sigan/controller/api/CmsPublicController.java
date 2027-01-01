@@ -3,6 +3,8 @@ package com.appsbj.sigan.controller.api;
 import com.appsbj.sigan.base.dto.ApiResponse;
 import com.appsbj.sigan.base.exception.ValidationException;
 import com.appsbj.sigan.cms.config.ConditionalOnCmsEnabled;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import com.appsbj.sigan.cms.entity.CmsArticle;
 import com.appsbj.sigan.cms.entity.CmsBanner;
 import com.appsbj.sigan.cms.entity.CmsFaq;
@@ -26,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -105,7 +108,7 @@ public class CmsPublicController {
     @GetMapping("/articles/{slug}")
     public ResponseEntity<ApiResponse<Map<String, Object>>> article(@PathVariable String slug) {
         CmsArticle article = articleService.findPublishedBySlug(slug)
-                .orElseThrow(() -> ValidationException.format("文章不存在"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "文章不存在"));
         Map<String, Object> data = articleSummary(article);
         data.put("content", HtmlSanitize.content(article.getContent()));
         data.put("updatedAt", article.getUpdatedAt());
@@ -123,7 +126,7 @@ public class CmsPublicController {
     @GetMapping("/pages/{slug}")
     public ResponseEntity<ApiResponse<Map<String, Object>>> page(@PathVariable String slug) {
         CmsPage page = pageService.findPublishedBySlug(slug)
-                .orElseThrow(() -> ValidationException.format("页面不存在"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "页面不存在"));
         Map<String, Object> data = pageSummary(page);
         data.put("content", HtmlSanitize.content(page.getContent()));
         data.put("updatedAt", page.getUpdatedAt());
@@ -183,9 +186,10 @@ public class CmsPublicController {
         if (category == null || category.isBlank()) {
             return null;
         }
-        return switch (category.trim()) {
-            case CmsArticle.CATEGORY_NEWS, CmsArticle.CATEGORY_NOTICE, CmsArticle.CATEGORY_ARTICLE -> category.trim();
-            default -> null;
+        String normalized = category.trim().toLowerCase(Locale.ROOT);
+        return switch (normalized) {
+            case CmsArticle.CATEGORY_NEWS, CmsArticle.CATEGORY_NOTICE, CmsArticle.CATEGORY_ARTICLE -> normalized;
+            default -> throw ValidationException.format("无效的文章分类");
         };
     }
 }

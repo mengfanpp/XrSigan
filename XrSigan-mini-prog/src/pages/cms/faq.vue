@@ -18,6 +18,7 @@
 <script setup>
 import { ref } from 'vue'
 import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app'
+import { requireCms } from '@/composables/useCmsGuard'
 import { fetchFaqs } from '@/api/cms'
 import { API_BASE_URL } from '@/utils/config'
 import { sanitizeHtml } from '@/utils/rich-text'
@@ -48,9 +49,14 @@ async function load() {
   }
 }
 
-onLoad(load)
+let cmsReady = false
+
+onLoad(async () => {
+  cmsReady = await requireCms()
+  if (cmsReady) load()
+})
 onPullDownRefresh(async () => {
-  await load()
+  if (cmsReady) await load()
   uni.stopPullDownRefresh()
 })
 </script>
