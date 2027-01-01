@@ -16,7 +16,9 @@ import { CheckmarkOutline, CloseOutline, RefreshOutline } from '@vicons/ionicons
 import { NIcon } from 'naive-ui'
 import { approveTask, fetchTasks, rejectTask, type WorkflowTask } from '@/api/tasks'
 import { tableActionIcon } from '@/utils/tableActionIcon'
+import { useAppStore } from '@/stores/app'
 
+const app = useAppStore()
 const message = useMessage()
 const loading = ref(false)
 const rows = ref<WorkflowTask[]>([])
@@ -122,18 +124,22 @@ const columns: DataTableColumns<WorkflowTask> = [
     render: (row) =>
       h(NSpace, { size: 2 }, {
         default: () => [
-          tableActionIcon({
-            title: '同意',
-            icon: CheckmarkOutline,
-            type: 'success',
-            onClick: () => openAction(row, 'approve'),
-          }),
-          tableActionIcon({
-            title: '拒绝',
-            icon: CloseOutline,
-            type: 'error',
-            onClick: () => openAction(row, 'reject'),
-          }),
+          ...(app.canPerm('tasks', 'approve')
+            ? [tableActionIcon({
+                title: '同意',
+                icon: CheckmarkOutline,
+                type: 'success',
+                onClick: () => openAction(row, 'approve'),
+              })]
+            : []),
+          ...(app.canPerm('tasks', 'reject')
+            ? [tableActionIcon({
+                title: '拒绝',
+                icon: CloseOutline,
+                type: 'error',
+                onClick: () => openAction(row, 'reject'),
+              })]
+            : []),
         ],
       }),
   },

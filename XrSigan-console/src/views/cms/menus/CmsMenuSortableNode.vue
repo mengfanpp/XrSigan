@@ -14,6 +14,9 @@ defineOptions({ name: 'CmsMenuSortableNode' })
 defineProps<{
   item: CmsMenuItemNode
   depth: number
+  canUpdate?: boolean
+  canCreate?: boolean
+  canDelete?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -63,7 +66,7 @@ const emit = defineEmits<{
       <div class="flex shrink-0 items-center gap-1">
         <span class="mr-1 hidden text-xs text-slate-400 sm:inline">#{{ item.sortOrder ?? 0 }}</span>
         <NSpace :size="2">
-          <NTooltip>
+          <NTooltip v-if="canUpdate">
             <template #trigger>
               <NButton size="tiny" quaternary @click="emit('edit', item.id)">
                 <template #icon><NIcon><CreateOutline /></NIcon></template>
@@ -71,7 +74,7 @@ const emit = defineEmits<{
             </template>
             编辑
           </NTooltip>
-          <NTooltip v-if="depth < 2">
+          <NTooltip v-if="canCreate && depth < 2">
             <template #trigger>
               <NButton size="tiny" quaternary @click="emit('addChild', item.id)">
                 <template #icon><NIcon><AddOutline /></NIcon></template>
@@ -79,7 +82,7 @@ const emit = defineEmits<{
             </template>
             添加子项
           </NTooltip>
-          <NTooltip>
+          <NTooltip v-if="canDelete">
             <template #trigger>
               <NButton size="tiny" quaternary type="error" @click="emit('remove', item)">
                 <template #icon><NIcon><TrashOutline /></NIcon></template>
@@ -98,6 +101,9 @@ const emit = defineEmits<{
         :key="child.id"
         :item="child"
         :depth="depth + 1"
+        :can-update="canUpdate"
+        :can-create="canCreate"
+        :can-delete="canDelete"
         @edit="emit('edit', $event)"
         @add-child="emit('addChild', $event)"
         @remove="emit('remove', $event)"

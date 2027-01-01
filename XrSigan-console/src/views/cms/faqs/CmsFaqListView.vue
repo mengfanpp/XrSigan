@@ -30,8 +30,10 @@ import {
   type CmsFaq,
 } from '@/api/cmsFaqs'
 import { tableActionIcon } from '@/utils/tableActionIcon'
+import { useAppStore } from '@/stores/app'
 
 const router = useRouter()
+const app = useAppStore()
 const message = useMessage()
 const dialog = useDialog()
 const loading = ref(false)
@@ -140,22 +142,28 @@ const columns: DataTableColumns<CmsFaq> = [
     render: (row) =>
       h(NSpace, { size: 2 }, {
         default: () => [
-          tableActionIcon({
-            title: '编辑',
-            icon: CreateOutline,
-            onClick: () => router.push({ name: 'cms-faqs-edit', params: { id: row.id } }),
-          }),
-          tableActionIcon({
-            title: row.status === 0 ? '禁用' : '启用',
-            icon: PowerOutline,
-            onClick: () => void toggleStatus(row),
-          }),
-          tableActionIcon({
-            title: '删除',
-            icon: TrashOutline,
-            type: 'error',
-            onClick: () => confirmDelete(row),
-          }),
+          ...(app.canPerm('cms-faqs', 'update')
+            ? [tableActionIcon({
+                title: '编辑',
+                icon: CreateOutline,
+                onClick: () => router.push({ name: 'cms-faqs-edit', params: { id: row.id } }),
+              })]
+            : []),
+          ...(app.canPerm('cms-faqs', 'update')
+            ? [tableActionIcon({
+                title: row.status === 0 ? '禁用' : '启用',
+                icon: PowerOutline,
+                onClick: () => void toggleStatus(row),
+              })]
+            : []),
+          ...(app.canPerm('cms-faqs', 'delete')
+            ? [tableActionIcon({
+                title: '删除',
+                icon: TrashOutline,
+                type: 'error',
+                onClick: () => confirmDelete(row),
+              })]
+            : []),
         ],
       }),
   },
@@ -194,7 +202,7 @@ onMounted(() => void load())
           <template #icon><NIcon><RefreshOutline /></NIcon></template>
           重置
         </NButton>
-        <NButton type="primary" secondary @click="router.push({ name: 'cms-faqs-create' })">
+        <NButton v-if="app.canPerm('cms-faqs', 'create')" type="primary" secondary @click="router.push({ name: 'cms-faqs-create' })">
           <template #icon><NIcon><AddOutline /></NIcon></template>
           新建
         </NButton>

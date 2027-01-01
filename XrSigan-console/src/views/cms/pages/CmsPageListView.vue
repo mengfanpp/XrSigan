@@ -30,8 +30,10 @@ import {
   type CmsPage,
 } from '@/api/cmsPages'
 import { tableActionIcon } from '@/utils/tableActionIcon'
+import { useAppStore } from '@/stores/app'
 
 const router = useRouter()
+const app = useAppStore()
 const message = useMessage()
 const dialog = useDialog()
 const loading = ref(false)
@@ -172,19 +174,22 @@ const columns: DataTableColumns<CmsPage> = [
     render: (row) =>
       h(NSpace, { size: 2 }, {
         default: () => {
-          const actions = [
-            tableActionIcon({
-              title: '编辑',
-              icon: CreateOutline,
-              onClick: () => router.push({ name: 'cms-pages-edit', params: { id: row.id } }),
-            }),
-            tableActionIcon({
-              title: row.status === 0 ? '禁用' : '启用',
-              icon: PowerOutline,
-              onClick: () => void toggleStatus(row),
-            }),
-          ]
-          if (row.pageType !== 'system') {
+          const actions = []
+          if (app.canPerm('cms-pages', 'update')) {
+            actions.push(
+              tableActionIcon({
+                title: '编辑',
+                icon: CreateOutline,
+                onClick: () => router.push({ name: 'cms-pages-edit', params: { id: row.id } }),
+              }),
+              tableActionIcon({
+                title: row.status === 0 ? '禁用' : '启用',
+                icon: PowerOutline,
+                onClick: () => void toggleStatus(row),
+              }),
+            )
+          }
+          if (row.pageType !== 'system' && app.canPerm('cms-pages', 'delete')) {
             actions.push(
               tableActionIcon({
                 title: '删除',
@@ -250,7 +255,7 @@ onMounted(() => void load())
           <template #icon><NIcon><RefreshOutline /></NIcon></template>
           重置
         </NButton>
-        <NButton type="primary" secondary @click="router.push({ name: 'cms-pages-create' })">
+        <NButton v-if="app.canPerm('cms-pages', 'create')" type="primary" secondary @click="router.push({ name: 'cms-pages-create' })">
           <template #icon><NIcon><AddOutline /></NIcon></template>
           新建
         </NButton>

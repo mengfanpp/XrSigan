@@ -85,15 +85,16 @@ export function createHttpClient({ send, session, onSessionEnd, onPasswordExpire
     const { status, body } = await send({
       url: '/api/v1/auth/refresh',
       method: 'POST',
-      data: { refreshToken },
+      data: session.usesCookie ? {} : { refreshToken },
     })
     // 刷新期间用户已退出或换了账号，丢弃结果
     if (session.getRefreshToken() !== refreshToken) {
       throw new ApiError(MESSAGES[ErrorCode.UNAUTHORIZED], { status: 401, code: ErrorCode.SESSION_ENDED })
     }
-    if (status === 200 && isApiResponse(body) && body.success && body.data && body.data.token) {
+    if (status === 200 && isApiResponse(body) && body.success && body.data
+        && (body.data.token || session.usesCookie)) {
       session.save(body.data)
-      return body.data.token
+      return body.data.token || session.getToken()
     }
     // 服务端故障、限流或非鉴权失败时保留登录状态
     if (status >= 500 || status === 429 || !isApiResponse(body)) throw toError(status, body)
@@ -111,15 +112,16 @@ export function createHttpClient({ send, session, onSessionEnd, onPasswordExpire
     return refreshing
   }
 
-  function unwrap({ status, body }) {
+  function unwrap({ status, body }, auth = true) {
     if (status >= 200 && status < 300 && isApiResponse(body) && body.success) return body.data
     const err = toError(status, body)
-    if (status === 403 && err.code === ErrorCode.PASSWORD_EXPIRED) onPasswordExpired(err.message)
+    // 公开接口即使带着过期会话 Cookie，也不把浏览者赶到改密页
+    if (auth && status === 403 && err.code === ErrorCode.PASSWORD_EXPIRED) onPasswordExpired(err.message)
     throw err
   }
 
   async function request({ url, method = 'GET', data, auth = true }) {
-    if (!auth) return unwrap(await send({ url, method, data }))
+    if (!auth) return unwrap(await send({ url, method, data }), false)
 
     let token = session.getToken()
     if (!token) throw new ApiError('请先登录', { status: 401, code: ErrorCode.UNAUTHORIZED })

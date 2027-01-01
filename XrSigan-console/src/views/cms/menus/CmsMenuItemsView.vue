@@ -17,11 +17,17 @@ import {
   type CmsMenuReorderEntry,
 } from '@/api/cmsMenus'
 import CmsMenuSortableNode from './CmsMenuSortableNode.vue'
+import { useAppStore } from '@/stores/app'
 
 const route = useRoute()
 const router = useRouter()
+const app = useAppStore()
 const message = useMessage()
 const dialog = useDialog()
+
+const canCreate = computed(() => app.canPerm('cms-menus', 'create'))
+const canUpdate = computed(() => app.canPerm('cms-menus', 'update'))
+const canDelete = computed(() => app.canPerm('cms-menus', 'delete'))
 const loading = ref(false)
 const saving = ref(false)
 const dirty = ref(false)
@@ -41,7 +47,7 @@ function destroySortables() {
 
 function initSortables() {
   destroySortables()
-  if (!rootEl.value) return
+  if (!rootEl.value || !canUpdate.value) return
   const lists = [
     rootEl.value,
     ...Array.from(rootEl.value.querySelectorAll<HTMLElement>('ul.menu-sortable')),
@@ -159,11 +165,12 @@ onBeforeUnmount(() => destroySortables())
         <span v-if="menu" class="text-sm text-slate-500">{{ menu.name }}（{{ menu.code }}）</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <NButton type="primary" :disabled="!dirty" :loading="saving" @click="saveOrder">
+        <NButton v-if="canUpdate" type="primary" :disabled="!dirty" :loading="saving" @click="saveOrder">
           <template #icon><NIcon><SaveOutline /></NIcon></template>
           保存排序
         </NButton>
         <NButton
+          v-if="canCreate"
           type="primary"
           secondary
           @click="router.push({ name: 'cms-menus-item-create', params: { menuId } })"
@@ -187,6 +194,9 @@ onBeforeUnmount(() => destroySortables())
               :key="item.id"
               :item="item"
               :depth="0"
+              :can-update="canUpdate"
+              :can-create="canCreate"
+              :can-delete="canDelete"
               @edit="onEdit"
               @add-child="onAddChild"
               @remove="confirmDelete"

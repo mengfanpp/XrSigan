@@ -323,14 +323,17 @@ onMounted(() => void load())
                 填写后自动注入 Google tag (gtag.js)，无需粘贴完整 script
               </template>
             </NFormItem>
-            <NFormItem label="其他统计代码（HTML）">
+            <NFormItem label="其他统计代码">
               <NInput
                 v-model:value="form.analyticsCode"
                 type="textarea"
                 :rows="4"
                 class="font-mono text-sm"
-                placeholder="百度统计、CNZZ 等第三方脚本"
+                placeholder="粘贴百度统计、CNZZ 或 51.la 官方脚本"
               />
+              <template #feedback>
+                只接受上述厂商脚本，保存后按官方片段重建并注入门户
+              </template>
             </NFormItem>
 
             <div class="mb-2 mt-4 border-t border-slate-100 pt-4 text-sm font-medium text-slate-700">

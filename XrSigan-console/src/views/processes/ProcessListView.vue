@@ -29,8 +29,10 @@ import {
   type ApprovalProcess,
 } from '@/api/processes'
 import { tableActionIcon } from '@/utils/tableActionIcon'
+import { useAppStore } from '@/stores/app'
 
 const router = useRouter()
+const app = useAppStore()
 const message = useMessage()
 const dialog = useDialog()
 const loading = ref(false)
@@ -147,27 +149,35 @@ const columns: DataTableColumns<ApprovalProcess> = [
     render: (row) =>
       h(NSpace, { size: 2 }, {
         default: () => [
-          tableActionIcon({
-            title: '查看',
-            icon: EyeOutline,
-            onClick: () => router.push({ name: 'processes-detail', params: { id: row.id } }),
-          }),
-          tableActionIcon({
-            title: '编辑',
-            icon: CreateOutline,
-            onClick: () => router.push({ name: 'processes-edit', params: { id: row.id } }),
-          }),
-          tableActionIcon({
-            title: row.isActive ? '停用' : '启用',
-            icon: PowerOutline,
-            onClick: () => void onToggle(row),
-          }),
-          tableActionIcon({
-            title: '删除',
-            icon: TrashOutline,
-            type: 'error',
-            onClick: () => confirmDelete(row),
-          }),
+          ...(app.canPerm('processes', 'read')
+            ? [tableActionIcon({
+                title: '查看',
+                icon: EyeOutline,
+                onClick: () => router.push({ name: 'processes-detail', params: { id: row.id } }),
+              })]
+            : []),
+          ...(app.canPerm('processes', 'update')
+            ? [tableActionIcon({
+                title: '编辑',
+                icon: CreateOutline,
+                onClick: () => router.push({ name: 'processes-edit', params: { id: row.id } }),
+              })]
+            : []),
+          ...(app.canPerm('processes', 'status')
+            ? [tableActionIcon({
+                title: row.isActive ? '停用' : '启用',
+                icon: PowerOutline,
+                onClick: () => void onToggle(row),
+              })]
+            : []),
+          ...(app.canPerm('processes', 'delete')
+            ? [tableActionIcon({
+                title: '删除',
+                icon: TrashOutline,
+                type: 'error',
+                onClick: () => confirmDelete(row),
+              })]
+            : []),
         ],
       }),
   },
@@ -203,7 +213,7 @@ onMounted(() => void load())
           <template #icon><NIcon><RefreshOutline /></NIcon></template>
           重置
         </NButton>
-        <NButton type="primary" secondary @click="router.push({ name: 'processes-create' })">
+        <NButton v-if="app.canPerm('processes', 'create')" type="primary" secondary @click="router.push({ name: 'processes-create' })">
           <template #icon><NIcon><AddOutline /></NIcon></template>
           新建
         </NButton>

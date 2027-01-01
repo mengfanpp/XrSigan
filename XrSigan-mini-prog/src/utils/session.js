@@ -2,9 +2,29 @@ const KEY = 'xrsigan:session'
 const MAX_BUFFER_MS = 5 * 60 * 1000
 const listeners = []
 
+/** Cookie 会话占位，请求时不写入 Authorization */
+export const COOKIE_SESSION = 'cookie-session'
+
+function cookieSession(value) {
+  return {
+    cookie: true,
+    expiresAt: Number(value && value.expiresAt) || 0,
+    buffer: Number(value && value.buffer) || 0,
+    user: (value && value.user) || null,
+  }
+}
+
 function read() {
   const value = uni.getStorageSync(KEY)
-  return value && value.token ? value : null
+  if (!value || typeof value !== 'object') return null
+  if (value.cookie) return cookieSession(value)
+  // 旧版本把令牌放在本地存储，升级后改走 Cookie，丢掉已保存的令牌
+  if (value.token || value.refreshToken || value.user) {
+    const migrated = cookieSession(value)
+    uni.setStorageSync(KEY, migrated)
+    return migrated
+  }
+  return null
 }
 
 function write(value) {
@@ -21,17 +41,14 @@ export function onSessionChange(fn) {
   listeners.push(fn)
 }
 
-export function saveSession({ token, refreshToken, expiresIn, user }) {
+export function saveSession({ expiresIn, user } = {}) {
   const ttl = (Number(expiresIn) || 0) * 1000
   const prev = read()
-  write({
-    token,
-    refreshToken: refreshToken || '',
-    expiresAt: ttl ? Date.now() + ttl : 0,
-    // 令牌有效期很短时，按十分之一提前刷新
-    buffer: Math.min(MAX_BUFFER_MS, ttl / 10),
+  write(cookieSession({
+    expiresAt: ttl ? Date.now() + ttl : (prev && prev.expiresAt) || 0,
+    buffer: Math.min(MAX_BUFFER_MS, (ttl || (prev && prev.buffer) || 0) / (ttl ? 10 : 1)),
     user: user || (prev && prev.user) || null,
-  })
+  }))
 }
 
 export function saveUser(user) {
@@ -44,11 +61,12 @@ export function clearSession() {
 }
 
 export const sessionAdapter = {
-  getToken: () => (read() || {}).token || '',
-  getRefreshToken: () => (read() || {}).refreshToken || '',
+  usesCookie: true,
+  getToken: () => (read() ? COOKIE_SESSION : ''),
+  getRefreshToken: () => (read() ? COOKIE_SESSION : ''),
   isExpiringSoon: () => {
     const s = read()
-    return !!s && !!s.expiresAt && !!s.refreshToken && Date.now() >= s.expiresAt - s.buffer
+    return !!s && !!s.expiresAt && Date.now() >= s.expiresAt - s.buffer
   },
   save: saveSession,
   clear: clearSession,

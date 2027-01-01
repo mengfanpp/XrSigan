@@ -15,7 +15,11 @@ export function login({ username, password, captcha, captchaId }) {
 }
 
 export function logout(refreshToken, accessToken) {
-  return post('/api/v1/auth/logout', { refreshToken, accessToken }, PUBLIC)
+  return post(
+    '/api/v1/auth/logout',
+    refreshToken || accessToken ? { refreshToken, accessToken } : {},
+    PUBLIC,
+  )
 }
 
 export function fetchPasswordPolicy() {

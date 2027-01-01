@@ -1,7 +1,7 @@
 import { API_BASE_URL } from './config'
 import { ApiError, ErrorCode, createHttpClient } from './http-client'
 import { relaunchChangePassword, relaunchLogin } from './nav'
-import { sessionAdapter } from './session'
+import { COOKIE_SESSION, sessionAdapter } from './session'
 
 function send({ url, method, data, token }) {
   return new Promise((resolve, reject) => {
@@ -11,13 +11,15 @@ function send({ url, method, data, token }) {
       Accept: 'application/json',
       'X-Requested-With': 'XMLHttpRequest',
     }
-    if (token) header.Authorization = `Bearer ${token}`
+    if (token && token !== COOKIE_SESSION) header.Authorization = `Bearer ${token}`
     uni.request({
       url: API_BASE_URL + url,
       method,
       data,
       header,
       timeout: 20000,
+      withCredentials: true,
+      enableCookie: true,
       success: (res) => resolve({ status: res.statusCode, body: res.data }),
       fail: () => reject(new ApiError('网络连接失败，请检查网络后重试', { code: ErrorCode.NETWORK })),
     })

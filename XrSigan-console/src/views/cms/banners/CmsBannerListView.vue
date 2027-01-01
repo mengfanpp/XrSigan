@@ -32,8 +32,10 @@ import {
   type CmsBannerMeta,
 } from '@/api/cmsBanners'
 import { tableActionIcon } from '@/utils/tableActionIcon'
+import { useAppStore } from '@/stores/app'
 
 const router = useRouter()
+const app = useAppStore()
 const message = useMessage()
 const dialog = useDialog()
 const loading = ref(false)
@@ -155,22 +157,28 @@ const columns: DataTableColumns<CmsBanner> = [
     render: (row) =>
       h(NSpace, { size: 2 }, {
         default: () => [
-          tableActionIcon({
-            title: '编辑',
-            icon: CreateOutline,
-            onClick: () => router.push({ name: 'cms-banners-edit', params: { id: row.id } }),
-          }),
-          tableActionIcon({
-            title: row.status === 0 ? '禁用' : '启用',
-            icon: PowerOutline,
-            onClick: () => void toggleStatus(row),
-          }),
-          tableActionIcon({
-            title: '删除',
-            icon: TrashOutline,
-            type: 'error',
-            onClick: () => confirmDelete(row),
-          }),
+          ...(app.canPerm('cms-banners', 'update')
+            ? [tableActionIcon({
+                title: '编辑',
+                icon: CreateOutline,
+                onClick: () => router.push({ name: 'cms-banners-edit', params: { id: row.id } }),
+              })]
+            : []),
+          ...(app.canPerm('cms-banners', 'update')
+            ? [tableActionIcon({
+                title: row.status === 0 ? '禁用' : '启用',
+                icon: PowerOutline,
+                onClick: () => void toggleStatus(row),
+              })]
+            : []),
+          ...(app.canPerm('cms-banners', 'delete')
+            ? [tableActionIcon({
+                title: '删除',
+                icon: TrashOutline,
+                type: 'error',
+                onClick: () => confirmDelete(row),
+              })]
+            : []),
         ],
       }),
   },
@@ -225,7 +233,7 @@ onMounted(async () => {
           <template #icon><NIcon><RefreshOutline /></NIcon></template>
           重置
         </NButton>
-        <NButton type="primary" secondary @click="router.push({ name: 'cms-banners-create' })">
+        <NButton v-if="app.canPerm('cms-banners', 'create')" type="primary" secondary @click="router.push({ name: 'cms-banners-create' })">
           <template #icon><NIcon><AddOutline /></NIcon></template>
           新建
         </NButton>

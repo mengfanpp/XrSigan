@@ -99,10 +99,54 @@ test('刷新期间退出登录不会恢复会话', async () => {
   assert.equal(state.token, '')
 })
 
+test('Cookie 会话刷新不把刷新令牌写进请求体', async () => {
+  const state = { token: 'cookie-session', refreshToken: 'cookie-session', expiring: true, ended: [], calls: [] }
+  const client = createHttpClient({
+    send: async (req) => {
+      state.calls.push(req)
+      if (req.url.endsWith('/refresh')) {
+        assert.deepEqual(req.data, {})
+        return ok({ token: 't2', refreshToken: 'r2', expiresIn: 60 })
+      }
+      return req.token === 't2' || req.token === 'cookie-session' ? ok(1) : fail(401, 'Unauthorized')
+    },
+    session: {
+      usesCookie: true,
+      getToken: () => state.token,
+      getRefreshToken: () => state.refreshToken,
+      isExpiringSoon: () => state.expiring,
+      save: () => Object.assign(state, { token: 'cookie-session', refreshToken: 'cookie-session', expiring: false }),
+      clear: () => Object.assign(state, { token: '', refreshToken: '' }),
+    },
+    onSessionEnd: (r) => state.ended.push(r.code),
+    onPasswordExpired: () => {},
+  })
+  assert.equal(await client.request({ url: '/api/x' }), 1)
+  assert.ok(state.calls.some((req) => req.url.endsWith('/refresh')))
+})
+
 test('密码过期触发跳转', async () => {
   const { state, get } = setup(() => fail(403, 'PasswordExpired', '过期'))
   await assert.rejects(get(), { code: ErrorCode.PASSWORD_EXPIRED })
   assert.deepEqual(state.expired, ['过期'])
+})
+
+test('公开接口密码过期不跳转改密', async () => {
+  const expired = []
+  const client = createHttpClient({
+    send: async () => fail(403, 'PasswordExpired', '过期'),
+    session: {
+      getToken: () => '',
+      getRefreshToken: () => '',
+      isExpiringSoon: () => false,
+      save: () => {},
+      clear: () => {},
+    },
+    onSessionEnd: () => {},
+    onPasswordExpired: (m) => expired.push(m),
+  })
+  await assert.rejects(client.request({ url: '/api/v1/cms/site', auth: false }), { code: ErrorCode.PASSWORD_EXPIRED })
+  assert.deepEqual(expired, [])
 })
 
 test('读取全局异常处理返回的错误信息', async () => {

@@ -24,12 +24,14 @@
         <!-- XrSigan-core 各模块版本；CI 和用户构建都按这里的版本从 Maven Central 拉取，本地 install 同版本时优先 -->
         <sigan.lib.version>2.0.0</sigan.lib.version>
         <sigan.lib.security.api.version>2.0.0</sigan.lib.security.api.version>
-        <sigan.lib.workflow.version>2.0.0</sigan.lib.workflow.version>
-        <sigan.lib.web.version>2.0.0</sigan.lib.web.version>
+        <sigan.lib.workflow.version>2.1.0</sigan.lib.workflow.version>
+        <sigan.lib.web.version>2.1.0</sigan.lib.web.version>
         <sigan.lib.system.version>2.0.0</sigan.lib.system.version>
-        <sigan.lib.security.version>2.1.0</sigan.lib.security.version>
+        <sigan.lib.security.version>2.2.0</sigan.lib.security.version>
         <sigan.lib.util.redis.version>2.1.0</sigan.lib.util.redis.version>
-        <sigan.lib.user.version>2.0.0</sigan.lib.user.version>
+        <sigan.lib.util.http.version>2.1.0</sigan.lib.util.http.version>
+        <sigan.lib.util.xml.version>2.1.0</sigan.lib.util.xml.version>
+        <sigan.lib.user.version>2.1.0</sigan.lib.user.version>
 
         <aliyun.oss.version>3.18.1</aliyun.oss.version>
         <!-- Spring AI 2.1.x ↔ Boot 4.2.x；与 XrSigan 自身版本号无关 -->
@@ -127,12 +129,12 @@
     <dependency>
         <groupId>com.appsbj</groupId>
         <artifactId>sigan-util-http</artifactId>
-        <version>${sigan.lib.version}</version>
+        <version>${sigan.lib.util.http.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>
         <artifactId>sigan-util-xml</artifactId>
-        <version>${sigan.lib.version}</version>
+        <version>${sigan.lib.util.xml.version}</version>
     </dependency>
     <dependency>
         <groupId>com.appsbj</groupId>

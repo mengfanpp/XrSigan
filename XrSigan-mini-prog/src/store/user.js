@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import * as authApi from '@/api/auth'
 import { fetchBootstrap, fetchMe, fetchProfile } from '@/api/user'
 import { orgText } from '@/utils/format'
-import { clearSession, getSession, onSessionChange, saveSession, saveUser } from '@/utils/session'
+import { COOKIE_SESSION, clearSession, getSession, onSessionChange, saveSession, saveUser } from '@/utils/session'
 import { useAppStore } from './app'
 
 export const PERMISSIONS = {
@@ -14,7 +14,7 @@ export const PERMISSIONS = {
 
 export const useUserStore = defineStore('user', () => {
   const initial = getSession()
-  const token = ref(initial ? initial.token : '')
+  const token = ref(initial ? COOKIE_SESSION : '')
   const user = ref(initial ? initial.user : null)
   const permissions = ref([])
   const modules = ref({ cms: false, workflow: false, ai: false })
@@ -22,7 +22,7 @@ export const useUserStore = defineStore('user', () => {
   let loading = null
 
   onSessionChange((s) => {
-    token.value = s ? s.token : ''
+    token.value = s ? COOKIE_SESSION : ''
     user.value = s ? s.user : null
     if (!s) {
       permissions.value = []
@@ -84,9 +84,9 @@ export const useUserStore = defineStore('user', () => {
   async function logout() {
     const s = getSession()
     clearSession()
-    if (s && (s.refreshToken || s.token)) {
+    if (s) {
       try {
-        await authApi.logout(s.refreshToken, s.token)
+        await authApi.logout()
       } catch (e) {
         // 服务端吊销失败不影响本地退出
       }

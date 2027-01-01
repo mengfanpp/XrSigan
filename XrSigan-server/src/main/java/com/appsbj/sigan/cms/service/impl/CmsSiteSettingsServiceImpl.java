@@ -9,6 +9,7 @@ import com.appsbj.sigan.cms.dto.config.CmsSiteContactConfig;
 import com.appsbj.sigan.cms.dto.config.CmsSiteLegalConfig;
 import com.appsbj.sigan.cms.dto.config.CmsSiteSeoConfig;
 import com.appsbj.sigan.cms.model.CmsSiteSettings;
+import com.appsbj.sigan.cms.service.CmsAnalyticsSanitizer;
 import com.appsbj.sigan.cms.service.CmsSiteSettingsService;
 import com.appsbj.sigan.system.entity.SystemConfig;
 import com.appsbj.sigan.system.service.SystemConfigService;
@@ -74,7 +75,7 @@ public class CmsSiteSettingsServiceImpl implements CmsSiteSettingsService {
         seo.setDefaultSeoDescription(trim(request.getDefaultSeoDescription()));
         seo.setDefaultSeoKeywords(trim(request.getDefaultSeoKeywords()));
         seo.setDefaultOgImage(trim(request.getDefaultOgImage()));
-        seo.setAnalyticsCode(request.getAnalyticsCode());
+        seo.setAnalyticsCode(CmsAnalyticsSanitizer.sanitizeForSave(request.getAnalyticsCode()));
         seo.setGoogleAnalyticsId(normalizeGoogleAnalyticsId(trim(request.getGoogleAnalyticsId())));
         seo.setBaiduSiteVerification(trim(request.getBaiduSiteVerification()));
         seo.setSo360SiteVerification(trim(request.getSo360SiteVerification()));
@@ -151,7 +152,7 @@ public class CmsSiteSettingsServiceImpl implements CmsSiteSettingsService {
         s.setDefaultSeoDescription(seo.getDefaultSeoDescription());
         s.setDefaultSeoKeywords(seo.getDefaultSeoKeywords());
         s.setDefaultOgImage(seo.getDefaultOgImage());
-        s.setAnalyticsCode(seo.getAnalyticsCode());
+        s.setAnalyticsCode(CmsAnalyticsSanitizer.sanitizeForOutput(seo.getAnalyticsCode()));
         s.setGoogleAnalyticsId(seo.getGoogleAnalyticsId());
         s.setBaiduSiteVerification(seo.getBaiduSiteVerification());
         s.setSo360SiteVerification(seo.getSo360SiteVerification());
