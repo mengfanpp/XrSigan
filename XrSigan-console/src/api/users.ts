@@ -22,29 +22,19 @@ export function fetchUser(id: string) {
   })
 }
 
-export async function createUser(data: UserFormPayload) {
-  const payload = { ...data }
-  if (payload.password) {
-    const { sha256Hex } = await import('@/utils/hash')
-    payload.password = await sha256Hex(payload.password)
-  }
+export function createUser(data: UserFormPayload) {
   return requestData<AdminUser>({
     url: '/api/v1/admin/users',
     method: 'POST',
-    data: payload,
+    data,
   })
 }
 
-export async function updateUser(id: string, data: UserFormPayload) {
-  const payload = { ...data }
-  if (payload.password) {
-    const { sha256Hex } = await import('@/utils/hash')
-    payload.password = await sha256Hex(payload.password)
-  }
+export function updateUser(id: string, data: UserFormPayload) {
   return requestData<AdminUser>({
     url: `/api/v1/admin/users/${id}`,
     method: 'PUT',
-    data: payload,
+    data,
   })
 }
 

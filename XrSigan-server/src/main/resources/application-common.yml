@@ -74,7 +74,7 @@ redis:
   main:
     host: 127.0.0.1
     port: 6379
-    password:
+    password: ${REDIS_PASSWORD:}
     cluster: false
     sentinel: false
   sentinel:
@@ -127,7 +127,7 @@ app:
   admin:
     console-public-url: ${CONSOLE_PUBLIC_URL:http://localhost:5173/console}
   cors:
-    allowed-origin-patterns: "*"
+    allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:*,http://127.0.0.1:*}
     allow-credentials: true
   cms:
     # 启用步骤见 docs/db/CMS_MODULE.md

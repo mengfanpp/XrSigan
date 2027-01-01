@@ -1,46 +1,33 @@
 import axios, { type AxiosError, type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios'
 import type { ApiResponse, LoginResult } from '@/types/api'
 import { isLicenseDenied, redirectToLicenseBootstrap } from '@/utils/license'
-import {
-  getAccessToken,
-  getRefreshToken,
-  isAccessTokenExpiringSoon,
-  saveLoginResult,
-} from '@/utils/token'
+import { saveLoginResult } from '@/utils/token'
 
 const baseURL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || ''
 
 export const http = axios.create({
   baseURL,
   timeout: 30000,
+  withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 })
 
 type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean }
 
-let refreshing: Promise<string> | null = null
+let refreshing: Promise<void> | null = null
 
-async function refreshAccessToken(): Promise<string> {
-  const refreshToken = getRefreshToken()
-  if (!refreshToken) {
-    throw new Error('Refresh Token 不存在')
-  }
-
+async function refreshAccessToken(): Promise<void> {
   const { data } = await axios.post<ApiResponse<LoginResult>>(
     `${baseURL}/api/v1/auth/refresh`,
-    { refreshToken },
-    { headers: { 'Content-Type': 'application/json' } },
+    {},
+    { headers: { 'Content-Type': 'application/json' }, withCredentials: true },
   )
 
-  if (!data.success || !data.data?.token) {
+  if (!data.success || !data.data) {
     throw new Error(data.message || '刷新 Token 失败')
   }
 
   saveLoginResult(data.data)
-  void import('@/stores/auth').then(({ useAuthStore }) => {
-    useAuthStore().syncAccessToken(data.data!.token)
-  })
-  return data.data.token
 }
 
 function forceLogout(message?: string): void {
@@ -58,28 +45,6 @@ function forceLogout(message?: string): void {
     })
   })
 }
-
-http.interceptors.request.use(async (config) => {
-  const skipAuth = Boolean((config as AxiosRequestConfig & { skipAuth?: boolean }).skipAuth)
-  if (skipAuth) return config
-
-  let token = getAccessToken()
-  if (token && isAccessTokenExpiringSoon() && getRefreshToken()) {
-    try {
-      refreshing ??= refreshAccessToken().finally(() => {
-        refreshing = null
-      })
-      token = await refreshing
-    } catch {
-      // 预刷新失败时仍带旧 token，由响应侧处理
-    }
-  }
-
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
-  return config
-})
 
 http.interceptors.response.use(
   (response) => {
@@ -99,8 +64,7 @@ http.interceptors.response.use(
         refreshing ??= refreshAccessToken().finally(() => {
           refreshing = null
         })
-        const token = await refreshing
-        config.headers.Authorization = `Bearer ${token}`
+        await refreshing
         return http.request(config)
       } catch {
         forceLogout('登录已过期，请重新登录')
@@ -127,6 +91,6 @@ http.interceptors.response.use(
 
 /** 默认解包 ApiResponse.data */
 export async function requestData<T>(config: AxiosRequestConfig & { skipAuth?: boolean }): Promise<T> {
-  const { data } = await http.request<ApiResponse<T>>(config)
-  return data.data as T
+  const response = await http.request<ApiResponse<T>>(config)
+  return response.data.data as T
 }

@@ -1,6 +1,5 @@
 import type { PageResult } from '@/types/admin'
 import { http, requestData } from '@/utils/request'
-import { getAccessToken } from '@/utils/token'
 
 export interface AdminOperationLog {
   id: string
@@ -75,7 +74,6 @@ export function fetchExportStatus(taskId: string) {
 export async function downloadExportFile(taskId: string, fallbackName = 'operation-logs.xlsx') {
   const { data, headers } = await http.get(`/api/v1/admin/operation-logs/export/${taskId}/download`, {
     responseType: 'blob',
-    headers: { Authorization: `Bearer ${getAccessToken() || ''}` },
   })
   const disposition = headers['content-disposition'] as string | undefined
   let filename = fallbackName

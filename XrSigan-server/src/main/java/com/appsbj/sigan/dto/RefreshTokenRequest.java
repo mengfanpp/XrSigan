@@ -1,16 +1,13 @@
 package com.appsbj.sigan.dto;
 
-import jakarta.validation.constraints.NotBlank;
-
 /**
- * 刷新Token请求DTO
+ * 刷新Token请求DTO。管理端也可以只靠 HttpOnly Cookie 提交。
  * 
  * @author XrSigan
  * @version 1.0.0
  */
 public class RefreshTokenRequest {
     
-    @NotBlank(message = "Refresh Token不能为空")
     private String refreshToken;
 
     /** 退出登录时可选，用于立刻吊销当前 access token */

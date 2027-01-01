@@ -16,6 +16,7 @@ export const useAppStore = defineStore('app', () => {
   const cmsEnabled = ref(false)
   const workflowEnabled = ref(false)
   const aiEnabled = ref(false)
+  const passwordExpired = ref(false)
   const ready = ref(false)
 
   const systemTitle = computed(
@@ -28,6 +29,8 @@ export const useAppStore = defineStore('app', () => {
   const HOME_CANDIDATES = [
     'dashboard',
     'ai',
+    'ai-knowledge',
+    'ai-settings',
     'users',
     'roles',
     'organizations',
@@ -92,6 +95,7 @@ export const useAppStore = defineStore('app', () => {
     cmsEnabled.value = data.cmsEnabled
     workflowEnabled.value = data.workflowEnabled
     aiEnabled.value = Boolean(data.aiEnabled)
+    passwordExpired.value = Boolean(data.passwordExpired)
     ready.value = true
     return data
   }
@@ -102,6 +106,7 @@ export const useAppStore = defineStore('app', () => {
     cmsEnabled.value = false
     workflowEnabled.value = false
     aiEnabled.value = false
+    passwordExpired.value = false
     ready.value = false
   }
 
@@ -112,6 +117,7 @@ export const useAppStore = defineStore('app', () => {
     cmsEnabled,
     workflowEnabled,
     aiEnabled,
+    passwordExpired,
     ready,
     systemTitle,
     hasAnyMenuAccess,

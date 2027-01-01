@@ -20,8 +20,11 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-xrsigan}", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-xrsigan}", "ping"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -34,13 +37,15 @@ services:
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: postgresql
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
       POSTGRES_URL: jdbc:postgresql://db:5432/xrsigan
       POSTGRES_USERNAME: xrsigan
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-xrsigan}
       # 留空时首次启动自动生成，保存在 app-data 卷
       JWT_SECRET: ${JWT_SECRET:-}
       REDIS_MAIN_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-xrsigan}
+      CORS_ALLOWED_ORIGIN_PATTERNS: ${CORS_ALLOWED_ORIGIN_PATTERNS:-http://localhost:*,http://127.0.0.1:*}
       APP_CMS_ENABLED: ${APP_CMS_ENABLED:-false}
       APP_PORTAL_SERVES_HOME: ${APP_CMS_ENABLED:-false}
       APP_WORKFLOW_ENABLED: ${APP_WORKFLOW_ENABLED:-false}
@@ -69,4 +74,5 @@ services:
 
 volumes:
   db-data:
+  redis-data:
   app-data:

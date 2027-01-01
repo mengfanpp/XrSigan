@@ -23,7 +23,9 @@ class PermissionConfigInferenceTest {
         cms.setEnabled(true);
         ReflectionTestUtils.setField(config, "cmsModuleProperties", cms);
         ReflectionTestUtils.setField(config, "workflowModuleProperties", new WorkflowModuleProperties());
-        ReflectionTestUtils.setField(config, "aiModuleProperties", new AiModuleProperties());
+        AiModuleProperties ai = new AiModuleProperties();
+        ai.setEnabled(true);
+        ReflectionTestUtils.setField(config, "aiModuleProperties", ai);
     }
 
     @Test
@@ -54,5 +56,16 @@ class PermissionConfigInferenceTest {
                         "POST",
                         config));
         assertTrue(config.requiresPermission("/api/v1/admin/cms/articles/11111111-1111-1111-1111-111111111111/enable"));
+    }
+
+    @Test
+    void aiSettingsAndKnowledgeAreSplitFromChat() {
+        assertArrayEquals(
+                new String[]{"ai", "settings"},
+                PermissionInferenceHelper.inferPermission("/api/v1/admin/ai/settings", "PUT", config));
+        assertArrayEquals(
+                new String[]{"ai", "knowledge"},
+                PermissionInferenceHelper.inferPermission("/api/v1/admin/ai/knowledge/reindex", "POST", config));
+        assertFalse(config.requiresPermission("/api/v1/admin/ai/knowledge/status"));
     }
 }

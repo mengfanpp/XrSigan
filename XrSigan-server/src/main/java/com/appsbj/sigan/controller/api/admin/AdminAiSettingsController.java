@@ -33,13 +33,13 @@ public class AdminAiSettingsController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<AdminAiSettingsForm>> get() {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "settings");
         return ResponseEntity.ok(ApiResponse.success("ok", settingsService.buildForm()));
     }
 
     @PutMapping
     public ResponseEntity<ApiResponse<AdminAiSettingsForm>> save(@RequestBody AdminAiSettingsForm form) {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "settings");
         try {
             AdminAiSettingsForm saved = settingsService.saveForm(form);
             String msg = Boolean.TRUE.equals(saved.getNeedsReindex())
@@ -56,7 +56,7 @@ public class AdminAiSettingsController {
 
     @PostMapping("/test")
     public ResponseEntity<ApiResponse<Map<String, Object>>> test(@RequestBody(required = false) AdminAiSettingsForm form) {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "settings");
         try {
             Map<String, Object> data = settingsService.testConnection(form);
             return ResponseEntity.ok(ApiResponse.success("连接成功", data));

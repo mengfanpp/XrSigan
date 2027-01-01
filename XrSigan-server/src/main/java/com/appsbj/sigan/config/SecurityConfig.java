@@ -90,6 +90,12 @@ public class SecurityConfig {
                 .requireExplicitSave(false)
             )
             .csrf(csrf -> csrf.disable())
+            .headers(headers -> headers
+                .contentTypeOptions(contentType -> {})
+                .frameOptions(frame -> frame.deny())
+                .contentSecurityPolicy(csp -> csp.policyDirectives(
+                        "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"))
+            )
             .exceptionHandling(exceptions -> exceptions
                 .authenticationEntryPoint(apiAuthenticationEntryPoint())
                 .accessDeniedHandler(apiAccessDeniedHandler())
@@ -144,6 +150,20 @@ public class SecurityConfig {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
             .csrf(csrf -> csrf.disable())
+            .headers(headers -> headers
+                .contentTypeOptions(contentType -> {})
+                .frameOptions(frame -> frame.deny())
+                .contentSecurityPolicy(csp -> csp.policyDirectives(
+                        "default-src 'self'; "
+                                + "script-src 'self' 'unsafe-inline' https:; "
+                                + "style-src 'self' 'unsafe-inline' https:; "
+                                + "img-src 'self' data: https:; "
+                                + "font-src 'self' data: https:; "
+                                + "connect-src 'self' https:; "
+                                + "frame-ancestors 'none'; "
+                                + "base-uri 'self'; "
+                                + "object-src 'none'"))
+            )
             .formLogin(form -> form.disable())
             .httpBasic(basic -> basic.disable())
             .logout(logout -> logout.disable());

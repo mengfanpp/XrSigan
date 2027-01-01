@@ -100,6 +100,10 @@ async function onSubmit() {
     }
 
     message.success('登录成功')
+    if (app.passwordExpired) {
+      await router.replace({ name: 'profile', query: { expired: 'true' } })
+      return
+    }
     const requested =
       typeof route.query.redirect === 'string' ? route.query.redirect : ''
     const home = app.homePath()

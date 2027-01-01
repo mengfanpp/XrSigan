@@ -306,6 +306,10 @@ public class PermissionConfig implements PermissionConfigProvider {
             if (urlPath.equals("/api/v1/admin/cms/upload/image")) {
                 return false;
             }
+            // 对话页也要读知识库状态，过滤器放行后由控制器校验 chat 或 knowledge
+            if (urlPath.equals("/api/v1/admin/ai/knowledge/status")) {
+                return false;
+            }
             return true;
         }
 

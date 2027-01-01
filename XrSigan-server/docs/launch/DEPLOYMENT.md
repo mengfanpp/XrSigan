@@ -66,6 +66,7 @@ core 依赖从 Maven Central 拉取。需要换镜像源时设置 `MAVEN_MIRROR`
 |------|------|------|
 | `XRSIGAN_PORT` | `8080` | 对外端口 |
 | `POSTGRES_PASSWORD` | `xrsigan` | 数据库密码，首次启动前设置 |
+| `REDIS_PASSWORD` | `xrsigan` | Redis 密码，首次启动前设置 |
 | `JWT_SECRET` | 自动生成 | 留空时生成随机密钥，保存在 `app-data` 卷 |
 | `APP_CMS_ENABLED` | `false` | 开启 CMS，`/` 显示官网首页 |
 | `APP_WORKFLOW_ENABLED` | `false` | 开启工作流 |

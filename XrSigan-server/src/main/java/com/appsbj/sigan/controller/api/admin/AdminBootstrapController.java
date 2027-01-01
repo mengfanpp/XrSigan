@@ -15,6 +15,7 @@ import com.appsbj.sigan.user.entity.Permission;
 import com.appsbj.sigan.user.entity.Role;
 import com.appsbj.sigan.user.entity.User;
 import com.appsbj.sigan.user.repository.UserRepository;
+import com.appsbj.sigan.user.api.PasswordExpirationChecker;
 import com.appsbj.sigan.user.service.PermissionService;
 import com.appsbj.sigan.user.service.UserService;
 import com.appsbj.sigan.web.menu.MenuPermissionContributor;
@@ -71,6 +72,9 @@ public class AdminBootstrapController {
     @Autowired
     private AppVersion appVersion;
 
+    @Autowired(required = false)
+    private PasswordExpirationChecker passwordExpirationChecker;
+
     @GetMapping("/public/branding")
     public ResponseEntity<ApiResponse<AdminBrandingDto>> branding() {
         return ResponseEntity.ok(ApiResponse.success("获取成功", buildBranding()));
@@ -95,6 +99,8 @@ public class AdminBootstrapController {
         UserInfoDto userInfo = UserInfoDto.from(user);
         userInfo.setId(null);
         dto.setUser(userInfo);
+        dto.setPasswordExpired(passwordExpirationChecker != null
+                && passwordExpirationChecker.isPasswordExpired(username));
         return ResponseEntity.ok(ApiResponse.success("获取成功", dto));
     }
 

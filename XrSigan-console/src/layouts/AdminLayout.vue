@@ -65,15 +65,19 @@ const menuOptions = computed<MenuOption[]>(() => {
     items.push({ label: '仪表板', key: 'dashboard', icon: icon(GridOutline) })
   }
 
-  if (app.aiEnabled && app.can('ai')) {
+  if (app.aiEnabled && (app.can('ai') || app.can('ai-knowledge') || app.can('ai-settings'))) {
     items.push({
       label: 'AI 助手',
       key: 'ai-group',
       icon: icon(SparklesOutline),
       children: [
-        { label: '对话', key: 'ai', icon: icon(SparklesOutline) },
-        { label: '知识库', key: 'ai-knowledge', icon: icon(DocumentTextOutline) },
-        { label: '配置', key: 'ai-settings', icon: icon(SettingsOutline) },
+        ...(app.can('ai') ? [{ label: '对话', key: 'ai', icon: icon(SparklesOutline) }] : []),
+        ...(app.can('ai-knowledge')
+          ? [{ label: '知识库', key: 'ai-knowledge', icon: icon(DocumentTextOutline) }]
+          : []),
+        ...(app.can('ai-settings')
+          ? [{ label: '配置', key: 'ai-settings', icon: icon(SettingsOutline) }]
+          : []),
       ],
     })
   }

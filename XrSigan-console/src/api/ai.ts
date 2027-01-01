@@ -1,6 +1,5 @@
 import type { PageResult } from '@/types/admin'
 import { requestData } from '@/utils/request'
-import { getAccessToken } from '@/utils/token'
 
 const baseURL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || ''
 
@@ -365,13 +364,12 @@ export async function streamChatAi(
   conversationId?: string | null,
   filter?: AiChatFilter,
 ): Promise<void> {
-  const token = getAccessToken()
   const response = await fetch(`${baseURL}/api/v1/admin/ai/chat/stream`, {
     method: 'POST',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
       Accept: 'text/event-stream',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: JSON.stringify({
       message,

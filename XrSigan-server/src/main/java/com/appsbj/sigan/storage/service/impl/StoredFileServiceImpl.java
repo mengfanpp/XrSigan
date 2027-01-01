@@ -2,6 +2,7 @@ package com.appsbj.sigan.storage.service.impl;
 
 import com.appsbj.sigan.base.entity.BaseObj;
 import com.appsbj.sigan.base.exception.ValidationException;
+import com.appsbj.sigan.storage.backend.FileMagicSniffer;
 import com.appsbj.sigan.storage.backend.FileStorageBackendRegistry;
 import com.appsbj.sigan.storage.backend.StorageResult;
 import com.appsbj.sigan.storage.backend.aliyun.AliyunOssContentService;
@@ -77,6 +78,11 @@ public class StoredFileServiceImpl implements StoredFileService {
         if (file.getSize() > uploadProperties.getMaxSize()) {
             throw ValidationException.format("文件大小不能超过 " + FileUtil.formatFileSize(uploadProperties.getMaxSize()));
         }
+        String sniffed = sniffContentType(file);
+        if (file.getContentType() != null && file.getContentType().toLowerCase(Locale.ROOT).startsWith("image/")
+                && (sniffed == null || !sniffed.startsWith("image/"))) {
+            throw ValidationException.format("文件内容与图片类型不符");
+        }
 
         StorageResult result = storageBackendRegistry.defaultBackend().store(file, bizModule);
         UUID id = UUID.randomUUID();
@@ -85,7 +91,7 @@ public class StoredFileServiceImpl implements StoredFileService {
         entity.setOriginalName(trimFileName(file.getOriginalFilename()));
         entity.setStoredPath(result.storedPath());
         entity.setPublicUrl(uploadProperties.buildPublicUrl(id));
-        entity.setContentType(result.contentType());
+        entity.setContentType(FileMagicSniffer.resolveStoredType(sniffed, result.contentType()));
         entity.setFileSize(result.fileSize());
         entity.setCategory(result.category());
         entity.setStorageType(result.storageType());
@@ -235,6 +241,15 @@ public class StoredFileServiceImpl implements StoredFileService {
         }
         String trimmed = name.trim();
         return trimmed.length() > 255 ? trimmed.substring(0, 255) : trimmed;
+    }
+
+    private static String sniffContentType(MultipartFile file) {
+        try (InputStream in = file.getInputStream()) {
+            byte[] header = in.readNBytes(16);
+            return FileMagicSniffer.sniff(header);
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     private static String normalizeFilter(String value) {

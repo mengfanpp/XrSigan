@@ -57,14 +57,14 @@ public class AdminAiKnowledgeController {
 
     @GetMapping("/status")
     public ResponseEntity<ApiResponse<Map<String, Object>>> status() {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.requireAny(permissionService, new String[]{"ai", "chat"}, new String[]{"ai", "knowledge"});
         return ResponseEntity.ok(ApiResponse.success("ok", toStatus(knowledgeIndexer.status())));
     }
 
     @PostMapping("/reindex")
     public ResponseEntity<ApiResponse<Map<String, Object>>> reindex(
             @RequestParam(required = false) UUID libraryId) {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "knowledge");
         try {
             AiKnowledgeIndexer.IndexResult result = knowledgeIndexer.reindex(libraryId);
             Map<String, Object> data = new LinkedHashMap<>();
@@ -96,7 +96,7 @@ public class AdminAiKnowledgeController {
 
     @GetMapping("/libraries")
     public ResponseEntity<ApiResponse<List<Map<String, Object>>>> listLibraries() {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "knowledge");
         List<Map<String, Object>> rows = new ArrayList<>();
         for (AiKnowledgeLibrary lib : sourceService.listLibraries()) {
             rows.add(sourceService.toLibraryDto(lib));
@@ -106,7 +106,7 @@ public class AdminAiKnowledgeController {
 
     @PostMapping("/libraries")
     public ResponseEntity<ApiResponse<Map<String, Object>>> createLibrary(@RequestBody AdminAiKnowledgeLibraryForm form) {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "knowledge");
         try {
             AiKnowledgeLibrary created = sourceService.createLibrary(
                     form != null ? form.getCode() : null,
@@ -122,7 +122,7 @@ public class AdminAiKnowledgeController {
     public ResponseEntity<ApiResponse<Map<String, Object>>> updateLibrary(
             @PathVariable UUID id,
             @RequestBody AdminAiKnowledgeLibraryForm form) {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "knowledge");
         try {
             AiKnowledgeLibrary updated = sourceService.updateLibrary(
                     id,
@@ -136,7 +136,7 @@ public class AdminAiKnowledgeController {
 
     @DeleteMapping("/libraries/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteLibrary(@PathVariable UUID id) {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "knowledge");
         try {
             sourceService.deleteLibrary(id);
             knowledgeIndexer.removeLibraryStore(id);
@@ -148,7 +148,7 @@ public class AdminAiKnowledgeController {
 
     @GetMapping("/libraries/{id}/dirs")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getLibraryDirs(@PathVariable UUID id) {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "knowledge");
         try {
             return ResponseEntity.ok(ApiResponse.success("ok", sourceService.buildDirsForm(id)));
         } catch (IllegalArgumentException e) {
@@ -160,7 +160,7 @@ public class AdminAiKnowledgeController {
     public ResponseEntity<ApiResponse<Map<String, Object>>> saveLibraryDirs(
             @PathVariable UUID id,
             @RequestBody AdminAiKnowledgeDirsForm form) {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "knowledge");
         try {
             Map<String, Object> saved = sourceService.saveDirs(id, form != null ? form.getDirs() : List.of());
             // 目录变更体量大，默认走手动确认（除非用户把 auto-reindex 阈值调得很高）
@@ -177,13 +177,13 @@ public class AdminAiKnowledgeController {
     /** 兼容：默认库目录 */
     @GetMapping("/dirs")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getDirs() {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "knowledge");
         return ResponseEntity.ok(ApiResponse.success("ok", sourceService.buildDirsForm()));
     }
 
     @PutMapping("/dirs")
     public ResponseEntity<ApiResponse<Map<String, Object>>> saveDirs(@RequestBody AdminAiKnowledgeDirsForm form) {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "knowledge");
         try {
             Map<String, Object> saved = sourceService.saveDirs(form != null ? form.getDirs() : List.of());
             UUID libraryId = parseUuid(saved.get("libraryId"));
@@ -205,7 +205,7 @@ public class AdminAiKnowledgeController {
             @RequestParam(required = false) UUID libraryId,
             @RequestParam(required = false) String tag,
             @RequestParam(required = false, defaultValue = "all") String origin) {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "knowledge");
         int safeSize = Math.min(Math.max(size, 1), 100);
         int safePage = Math.max(page, 0);
         Page<Map<String, Object>> result = sourceService
@@ -220,7 +220,7 @@ public class AdminAiKnowledgeController {
             @RequestParam("file") MultipartFile file,
             @RequestParam(required = false) UUID libraryId,
             @RequestParam(required = false) String tags) {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "knowledge");
         try {
             AiKnowledgeFile saved = sourceService.upload(file, AdminApiSupport.currentUsername(), libraryId, tags);
             Map<String, Object> data = toFileDto(saved);
@@ -241,7 +241,7 @@ public class AdminAiKnowledgeController {
     @PostMapping(value = "/files/from-url", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<Map<String, Object>>> ingestFromUrl(
             @RequestBody AdminAiKnowledgeUrlForm form) {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "knowledge");
         try {
             AiKnowledgeSourceService.UrlIngestResult ingested = sourceService.ingestFromUrl(
                     form != null ? form.getUrl() : null,
@@ -269,7 +269,7 @@ public class AdminAiKnowledgeController {
 
     @DeleteMapping("/files/{id}")
     public ResponseEntity<ApiResponse<Map<String, Object>>> delete(@PathVariable UUID id) {
-        AdminApiSupport.require(permissionService, "ai", "chat");
+        AdminApiSupport.require(permissionService, "ai", "knowledge");
         try {
             UUID libraryId = sourceService.deleteFile(id);
             Map<String, Object> data = new LinkedHashMap<>();

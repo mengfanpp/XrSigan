@@ -20,8 +20,8 @@ wait_ready() {
   fail "服务在 180 秒内没有就绪"
 }
 
-sha256() {
-  if command -v sha256sum >/dev/null; then sha256sum | cut -d' ' -f1; else shasum -a 256 | cut -d' ' -f1; fi
+redis_cli() {
+  docker compose exec -T redis redis-cli -a "${REDIS_PASSWORD:-xrsigan}" --no-auth-warning "$@"
 }
 
 wait_ready
@@ -47,18 +47,21 @@ captcha=""
 if [ "$(echo "$branding" | jq -r '.data.captchaEnabled')" = "true" ]; then
   captcha_id="$(curl -fsS "$base/api/v1/auth/captcha" | jq -r '.data.captchaId // empty')"
   [ -n "$captcha_id" ] || fail "获取验证码失败"
-  key="$(docker compose exec -T redis redis-cli --scan --pattern "*api_captcha:$captcha_id" | tr -d '\r')"
+  key="$(redis_cli --scan --pattern "*api_captcha:$captcha_id" | tr -d '\r')"
   [ -n "$key" ] || fail "Redis 中没有验证码"
-  captcha="$(docker compose exec -T redis redis-cli get "$key" | tr -d '\r"')"
+  captcha="$(redis_cli get "$key" | tr -d '\r"')"
 fi
 
-password="$(printf 'aaaaaa' | sha256)"
-body="$(jq -nc --arg p "$password" --arg c "$captcha" --arg i "$captcha_id" \
-  '{username:"admin",password:$p,captcha:$c,captchaId:$i}')"
+body="$(jq -nc --arg c "$captcha" --arg i "$captcha_id" \
+  '{username:"admin",password:"aaaaaa",captcha:$c,captchaId:$i}')"
 login="$(curl -fsS -H 'Content-Type: application/json' -d "$body" "$base/api/v1/auth/login")"
 token="$(echo "$login" | jq -r '.data.token // empty')"
 [ -n "$token" ] || fail "登录失败: $login"
 curl -fsS -o /dev/null -H "Authorization: Bearer $token" "$base/api/v1/admin/bootstrap" || fail "登录后无法读取后台信息"
+changed="$(curl -fsS -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+  -d '{"currentPassword":"aaaaaa","newPassword":"Aaaaaa1!","confirmPassword":"Aaaaaa1!"}' \
+  "$base/api/v1/admin/profile/change-password")"
+echo "$changed" | jq -e '.success == true' >/dev/null || fail "修改默认密码失败: $changed"
 ok "登录成功"
 
 # 2MB，超过 nginx 默认的 1MB 上限

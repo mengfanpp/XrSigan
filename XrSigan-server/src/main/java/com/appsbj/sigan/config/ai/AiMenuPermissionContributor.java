@@ -19,10 +19,17 @@ public class AiMenuPermissionContributor implements MenuPermissionContributor {
     @Override
     public void contributeDefaults(Map<String, Boolean> target) {
         target.put("ai", true);
+        target.put("ai-settings", true);
+        target.put("ai-knowledge", true);
     }
 
     @Override
     public void contribute(String username, PermissionService permissionService, Map<String, Boolean> target) {
-        target.put("ai", permissionService.hasPermission(username, "ai", "chat"));
+        boolean chat = permissionService.hasPermission(username, "ai", "chat");
+        boolean settings = permissionService.hasPermission(username, "ai", "settings");
+        boolean knowledge = permissionService.hasPermission(username, "ai", "knowledge");
+        target.put("ai", chat);
+        target.put("ai-settings", settings);
+        target.put("ai-knowledge", knowledge);
     }
 }

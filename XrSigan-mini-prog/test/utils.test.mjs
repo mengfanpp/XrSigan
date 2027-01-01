@@ -1,17 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
-import { sha256Hex } from '../src/utils/sha256.js'
 import { ApiError, ErrorCode, createHttpClient } from '../src/utils/http-client.js'
 import { validateNewPassword } from '../src/utils/password.js'
 import { sanitizeHtml, stripLeadingTitle } from '../src/utils/rich-text.js'
 import { ICONS, iconSrc } from '../src/utils/icons.js'
-
-test('sha256 与 node crypto 一致', () => {
-  for (const s of ['', 'aaaaaa', '密码Pass#1', '😀x', 'a'.repeat(55), 'a'.repeat(56), 'a'.repeat(64), 'b'.repeat(1000)]) {
-    assert.equal(sha256Hex(s), createHash('sha256').update(s).digest('hex'))
-  }
-})
 
 test('图标 data URI 编码正确', () => {
   for (const name of Object.keys(ICONS)) {

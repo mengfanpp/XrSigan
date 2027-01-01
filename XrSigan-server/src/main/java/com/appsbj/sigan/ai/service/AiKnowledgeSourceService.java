@@ -514,19 +514,18 @@ public class AiKnowledgeSourceService implements ApplicationRunner {
             }
             String trimmed = raw.trim();
             Path path = Paths.get(trimmed);
-            if (!path.isAbsolute()) {
-                Path resolved = cwd.resolve(path).normalize();
-                if (!resolved.startsWith(cwd)) {
-                    throw new IllegalArgumentException("相对路径不能跳出工作目录：" + trimmed);
-                }
-                String relative = cwd.relativize(resolved).toString().replace('\\', '/');
-                if (relative.isBlank()) {
-                    throw new IllegalArgumentException("不能把工作目录本身当作索引目录");
-                }
-                unique.add(relative);
-            } else {
-                unique.add(path.normalize().toString());
+            if (path.isAbsolute()) {
+                throw new IllegalArgumentException("索引目录只接受相对路径：" + trimmed);
             }
+            Path resolved = cwd.resolve(path).normalize();
+            if (!resolved.startsWith(cwd)) {
+                throw new IllegalArgumentException("相对路径不能跳出工作目录：" + trimmed);
+            }
+            String relative = cwd.relativize(resolved).toString().replace('\\', '/');
+            if (relative.isBlank()) {
+                throw new IllegalArgumentException("不能把工作目录本身当作索引目录");
+            }
+            unique.add(relative);
         }
         return new ArrayList<>(unique);
     }
@@ -557,7 +556,12 @@ public class AiKnowledgeSourceService implements ApplicationRunner {
                     dirs.add(value.trim());
                 }
             }
-            return normalizeDirs(dirs);
+            try {
+                return normalizeDirs(dirs);
+            } catch (IllegalArgumentException e) {
+                log.warn("忽略不安全的知识库目录：{}", e.getMessage());
+                return List.of();
+            }
         } catch (Exception e) {
             log.warn("解析知识库目录 JSON 失败：{}", e.getMessage());
             return List.of();

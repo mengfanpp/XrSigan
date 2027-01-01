@@ -10,6 +10,7 @@ import com.appsbj.sigan.dto.UserInfoDto;
 import com.appsbj.sigan.security.jwt.JwtUtil;
 import com.appsbj.sigan.security.security.LoginProtectionChannel;
 import com.appsbj.sigan.security.security.LoginProtectionService;
+import com.appsbj.sigan.security.session.AuthCookies;
 import com.appsbj.sigan.security.session.AuthTokenPair;
 import com.appsbj.sigan.security.session.AuthTokenService;
 import com.appsbj.sigan.security.session.SingleSessionService;
@@ -66,8 +67,14 @@ public class ApiAuthController {
     @Value("${jwt.expiration}")
     private Long tokenExpiration;
 
+    @Value("${jwt.refresh-expiration:604800000}")
+    private Long refreshExpiration;
+
     @PostMapping(value = "/login", consumes = "application/json", produces = "application/json")
-    public ResponseEntity<ApiResponse<LoginResponse>> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<ApiResponse<LoginResponse>> login(
+            @Valid @RequestBody LoginRequest request,
+            jakarta.servlet.http.HttpServletRequest httpRequest,
+            jakarta.servlet.http.HttpServletResponse httpResponse) {
         try {
             if (apiCaptchaService.isCaptchaEnabled()) {
                 if (!apiCaptchaService.validate(request.getCaptchaId(), request.getCaptcha())) {
@@ -106,6 +113,9 @@ public class ApiAuthController {
                     tokens.getAccessToken(), tokens.getRefreshToken(), userInfo, expiresIn);
 
             loginProtectionService.clearLoginFailure(request.getUsername());
+            AuthCookies.write(httpRequest, httpResponse,
+                    tokens.getAccessToken(), tokens.getRefreshToken(),
+                    expiresIn, refreshExpiration / 1000);
             logger.info("用户登录成功 - {}", request.getUsername());
             return ResponseEntity.ok(ApiResponse.success("登录成功", loginResponse));
 
@@ -174,10 +184,19 @@ public class ApiAuthController {
         return ResponseEntity.ok(ApiResponse.error(result != null ? result : "重置失败"));
     }
 
-    @PostMapping(value = "/refresh", consumes = "application/json", produces = "application/json")
-    public ResponseEntity<ApiResponse<LoginResponse>> refreshToken(@Valid @RequestBody RefreshTokenRequest request) {
+    @PostMapping(value = "/refresh", produces = "application/json")
+    public ResponseEntity<ApiResponse<LoginResponse>> refreshToken(
+            @RequestBody(required = false) RefreshTokenRequest request,
+            jakarta.servlet.http.HttpServletRequest httpRequest,
+            jakarta.servlet.http.HttpServletResponse httpResponse) {
         try {
-            String refreshToken = request.getRefreshToken();
+            String refreshToken = request != null ? request.getRefreshToken() : null;
+            if (!StringUtils.hasText(refreshToken)) {
+                refreshToken = AuthCookies.read(httpRequest, AuthCookies.REFRESH);
+            }
+            if (!StringUtils.hasText(refreshToken)) {
+                return ResponseEntity.ok(ApiResponse.error("Refresh Token不能为空"));
+            }
 
             if (!jwtUtil.validateToken(refreshToken)) {
                 logger.warn("Refresh Token无效或已过期");
@@ -215,6 +234,9 @@ public class ApiAuthController {
             LoginResponse loginResponse = new LoginResponse(
                     tokens.getAccessToken(), tokens.getRefreshToken(), userInfo, expiresIn);
 
+            AuthCookies.write(httpRequest, httpResponse,
+                    tokens.getAccessToken(), tokens.getRefreshToken(),
+                    expiresIn, refreshExpiration / 1000);
             logger.info("Token刷新成功 - {}", username);
             return ResponseEntity.ok(ApiResponse.success("Token刷新成功", loginResponse));
 
@@ -227,7 +249,8 @@ public class ApiAuthController {
     @PostMapping(value = "/logout", consumes = "application/json", produces = "application/json")
     public ResponseEntity<ApiResponse<Void>> logout(
             @RequestBody(required = false) RefreshTokenRequest request,
-            jakarta.servlet.http.HttpServletRequest httpRequest) {
+            jakarta.servlet.http.HttpServletRequest httpRequest,
+            jakarta.servlet.http.HttpServletResponse httpResponse) {
         String refreshToken = request != null ? request.getRefreshToken() : null;
         String accessToken = request != null ? request.getAccessToken() : null;
         if (!StringUtils.hasText(accessToken)) {
@@ -236,9 +259,16 @@ public class ApiAuthController {
                 accessToken = authorization.substring("Bearer ".length()).trim();
             }
         }
+        if (!StringUtils.hasText(accessToken)) {
+            accessToken = AuthCookies.read(httpRequest, AuthCookies.ACCESS);
+        }
+        if (!StringUtils.hasText(refreshToken)) {
+            refreshToken = AuthCookies.read(httpRequest, AuthCookies.REFRESH);
+        }
         if (StringUtils.hasText(refreshToken) || StringUtils.hasText(accessToken)) {
             authTokenService.revoke(refreshToken, accessToken);
         }
+        AuthCookies.clear(httpRequest, httpResponse);
         return ResponseEntity.ok(ApiResponse.success("已退出登录", null));
     }
 

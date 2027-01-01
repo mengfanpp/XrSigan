@@ -199,7 +199,6 @@ public class ForgotPasswordService {
         
         // 更新密码
         try {
-            // 注意：newPassword 是前端 SHA-256 加密后的密码
             // 使用 UserService 的 updatePassword 方法，包含验证、历史检查等
             // 跳过历史检查（忘记密码场景允许使用历史密码）
             String error = userService.updatePassword(user, newPassword, true);

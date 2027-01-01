@@ -184,6 +184,7 @@ const shortcuts = computed(() => {
     list.push({ title: '资讯', icon: 'news', tone: 'cyan', url: ROUTES.articles })
     list.push({ title: '常见问题', icon: 'help', tone: 'orange', action: () => go(ROUTES.faq) })
     list.push({ title: '关于我们', icon: 'building', tone: 'blue', action: () => openCmsPage('about') })
+    list.push({ title: '联系我们', icon: 'info', tone: 'green', action: () => openCmsPage('contact') })
   }
   list.push({ title: '条款规则', icon: 'file', tone: 'green', url: ROUTES.terms })
   list.push({ title: '关于', icon: 'info', tone: 'purple', url: ROUTES.about })

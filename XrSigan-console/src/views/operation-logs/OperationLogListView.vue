@@ -22,8 +22,10 @@ import {
   startOperationLogExport,
   type AdminOperationLog,
 } from '@/api/operationLogs'
+import { useAppStore } from '@/stores/app'
 
 const message = useMessage()
+const app = useAppStore()
 const loading = ref(false)
 const exporting = ref(false)
 const rows = ref<AdminOperationLog[]>([])
@@ -216,7 +218,7 @@ onMounted(async () => {
           <template #icon><NIcon><RefreshOutline /></NIcon></template>
           重置
         </NButton>
-        <NButton type="primary" secondary :loading="exporting" @click="onExport">
+        <NButton v-if="app.canPerm('operation-logs', 'list')" type="primary" secondary :loading="exporting" @click="onExport">
           <template #icon><NIcon><DownloadOutline /></NIcon></template>
           导出
         </NButton>

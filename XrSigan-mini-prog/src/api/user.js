@@ -1,5 +1,4 @@
 import { get, post, put } from '@/utils/request'
-import { sha256Hex } from '@/utils/sha256'
 
 /** 当前用户、权限和模块开关 */
 export function fetchBootstrap() {
@@ -20,8 +19,8 @@ export function updateProfile(data) {
 
 export function changePassword({ currentPassword, newPassword, confirmPassword }) {
   return post('/api/v1/admin/profile/change-password', {
-    currentPassword: sha256Hex(currentPassword),
-    newPassword: sha256Hex(newPassword),
-    confirmPassword: sha256Hex(confirmPassword),
+    currentPassword,
+    newPassword,
+    confirmPassword,
   })
 }

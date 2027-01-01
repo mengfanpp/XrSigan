@@ -68,7 +68,7 @@ public class AiProviderSettingsService {
     public AdminAiSettingsForm saveForm(AdminAiSettingsForm form) {
         AiProviderSettings before = resolveEffective();
         String apiKey = resolveApiKeyForSave(form, before);
-        String baseUrl = requireText(form.getBaseUrl(), "Base URL");
+        String baseUrl = AiProviderUrlValidator.requireSafeBaseUrl(requireText(form.getBaseUrl(), "Base URL"));
         String chatModel = requireText(form.getChatModel(), "对话模型");
         String embeddingModel = requireText(form.getEmbeddingModel(), "Embedding 模型");
         boolean toolsEnabled = form.getToolsEnabled() != null
@@ -125,6 +125,7 @@ public class AiProviderSettingsService {
         if (!StringUtils.hasText(apiKey)) {
             throw new IllegalArgumentException("请填写 API Key，或先保存有效配置");
         }
+        baseUrl = AiProviderUrlValidator.requireSafeBaseUrl(baseUrl);
 
         AiProviderSettings probe = new AiProviderSettings(
                 baseUrl, apiKey, chatModel, embeddingModel,

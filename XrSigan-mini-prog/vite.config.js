@@ -27,6 +27,10 @@ export default defineConfig(({ mode, command }) => {
       '缺少 VITE_MP_API_BASE_URL：请在 .env.production.local 中填写微信小程序访问的后端地址（HTTPS）',
     )
   }
+  if (command === 'build' && mode === 'production' && env.VITE_MP_API_BASE_URL
+      && !env.VITE_MP_API_BASE_URL.startsWith('https://')) {
+    throw new Error('生产环境 VITE_MP_API_BASE_URL 必须使用 HTTPS')
+  }
 
   const target = (env.DEV_PROXY_TARGET || 'http://localhost:8088').replace(/\/$/, '')
   return {

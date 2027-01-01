@@ -27,12 +27,12 @@
    ```json
    {
      "username": "admin",
-     "password": "bef57ec7f53a6d40beb640a780a639c83bc29ac8a9816f1fc6c5c6dcd93c4721"
+     "password": "aaaaaa"
    }
    ```
 
    **注意**:
-   - 密码是SHA-256加密后的值
+   - 登录提交明文密码，由服务端校验。不要再提交 SHA-256 哈希。
 
 ### 2. 常见错误
 
@@ -49,18 +49,18 @@ Content-Type 'text/plain;charset=UTF-8' is not supported
 1. 在Body的`raw`选项右侧，将下拉菜单从`Text`改为`JSON`
 2. 或者在Headers中手动添加：`Content-Type: application/json`
 
-#### ❌ 错误2: 密码未加密
+#### 错误2: 密码错误
 
 **错误信息**:
 ```
 用户名或密码错误
 ```
 
-**原因**: 密码需要SHA-256加密
+**原因**: 用户名或密码不正确，或提交了旧的 SHA-256 哈希
 
 **解决方法**:
-- 前端使用SHA-256加密密码后再发送
-- 后端会自动处理SHA-256加密的密码
+- 提交明文密码
+- 确认账号未被锁定
 
 ## 📝 请求示例
 
@@ -118,7 +118,7 @@ curl -X GET http://localhost:8086/api/v1/users/me \
 - [ ] Headers中设置了 `Content-Type: application/json`（POST请求）
 - [ ] Body选择了`raw`并设置为`JSON`格式（不是`Text`）
 - [ ] JSON格式正确（字段名、括号匹配等）
-- [ ] 密码已使用SHA-256加密
+- [ ] 密码按明文提交
 - [ ] 需要认证的接口已添加`Authorization: Bearer <token>`头
 
 ## 🔍 调试技巧

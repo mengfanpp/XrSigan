@@ -1,16 +1,14 @@
 import type { LoginResult, UserInfo } from '@/types/api'
 
-const ACCESS_KEY = 'ws_admin_access_token'
-const REFRESH_KEY = 'ws_admin_refresh_token'
-const EXPIRES_AT_KEY = 'ws_admin_token_expires_at'
 const USER_KEY = 'ws_admin_user'
+const SESSION_KEY = 'ws_admin_session'
 
 export function getAccessToken(): string | null {
-  return localStorage.getItem(ACCESS_KEY)
+  return null
 }
 
 export function getRefreshToken(): string | null {
-  return localStorage.getItem(REFRESH_KEY)
+  return null
 }
 
 export function getStoredUser(): UserInfo | null {
@@ -23,25 +21,25 @@ export function getStoredUser(): UserInfo | null {
   }
 }
 
-export function isAccessTokenExpiringSoon(thresholdSeconds = 60): boolean {
-  const expiresAt = Number(localStorage.getItem(EXPIRES_AT_KEY) || 0)
-  if (!expiresAt) return false
-  return Date.now() >= expiresAt - thresholdSeconds * 1000
+export function hasSessionHint(): boolean {
+  return localStorage.getItem(SESSION_KEY) === '1'
+}
+
+export function isAccessTokenExpiringSoon(_thresholdSeconds = 60): boolean {
+  return false
 }
 
 export function saveLoginResult(result: LoginResult): void {
-  localStorage.setItem(ACCESS_KEY, result.token)
-  localStorage.setItem(REFRESH_KEY, result.refreshToken)
-  const expiresInMs = (result.expiresIn || 0) * 1000
-  localStorage.setItem(EXPIRES_AT_KEY, String(Date.now() + expiresInMs))
+  localStorage.setItem(SESSION_KEY, '1')
   if (result.user) {
     localStorage.setItem(USER_KEY, JSON.stringify(result.user))
   }
 }
 
 export function clearAuthStorage(): void {
-  localStorage.removeItem(ACCESS_KEY)
-  localStorage.removeItem(REFRESH_KEY)
-  localStorage.removeItem(EXPIRES_AT_KEY)
+  localStorage.removeItem(SESSION_KEY)
   localStorage.removeItem(USER_KEY)
+  localStorage.removeItem('ws_admin_access_token')
+  localStorage.removeItem('ws_admin_refresh_token')
+  localStorage.removeItem('ws_admin_token_expires_at')
 }

@@ -53,41 +53,34 @@ export function sendForgotPasswordCodeApi(email: string) {
   })
 }
 
-export async function resetForgotPasswordApi(payload: {
+export function resetForgotPasswordApi(payload: {
   email: string
   verificationCode: string
   newPassword: string
   confirmPassword: string
 }) {
-  const { sha256Hex } = await import('@/utils/hash')
-  const newPassword = await sha256Hex(payload.newPassword)
-  const confirmPassword = await sha256Hex(payload.confirmPassword)
   return requestData<void>({
     url: '/api/v1/auth/forgot-password/reset',
     method: 'POST',
-    data: {
-      ...payload,
-      newPassword,
-      confirmPassword,
-    },
+    data: payload,
     skipAuth: true,
   })
 }
 
-export function refreshTokenApi(refreshToken: string) {
+export function refreshTokenApi(_refreshToken?: string) {
   return requestData<LoginResult>({
     url: '/api/v1/auth/refresh',
     method: 'POST',
-    data: { refreshToken },
+    data: {},
     skipAuth: true,
   })
 }
 
-export function logoutApi(refreshToken: string, accessToken?: string | null) {
+export function logoutApi(_refreshToken?: string, _accessToken?: string | null) {
   return requestData<void>({
     url: '/api/v1/auth/logout',
     method: 'POST',
-    data: { refreshToken, accessToken: accessToken || undefined },
+    data: {},
     skipAuth: true,
   })
 }

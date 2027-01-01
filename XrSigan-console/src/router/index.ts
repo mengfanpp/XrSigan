@@ -66,13 +66,13 @@ const routes: RouteRecordRaw[] = [
         name: 'ai-settings',
         component: () => import('@/views/ai/AiSettingsView.vue'),
         // menu 须与 bootstrap 菜单权限 key 一致（仅有 ai，无独立 ai-settings）
-        meta: { title: '配置', menu: 'ai', module: 'ai' },
+        meta: { title: '配置', menu: 'ai-settings', module: 'ai' },
       },
       {
         path: 'ai/knowledge',
         name: 'ai-knowledge',
         component: () => import('@/views/ai/AiKnowledgeView.vue'),
-        meta: { title: '知识库', menu: 'ai', module: 'ai' },
+        meta: { title: '知识库', menu: 'ai-knowledge', module: 'ai' },
       },
       {
         path: 'users',
@@ -430,7 +430,14 @@ router.beforeEach(async (to) => {
   }
 
   if (to.name === 'login' && auth.isAuthenticated) {
+    if (app.passwordExpired) {
+      return { name: 'profile', query: { expired: 'true' } }
+    }
     return resolveHome(app)
+  }
+
+  if (!isPublic && auth.isAuthenticated && app.passwordExpired && to.name !== 'profile') {
+    return { name: 'profile', query: { expired: 'true' } }
   }
 
   if (isNoAccess) {

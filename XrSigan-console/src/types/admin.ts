@@ -16,6 +16,7 @@ export interface AdminBootstrap {
   /** 动作权限码，如 users.delete */
   permissions?: string[]
   user: UserInfo
+  passwordExpired?: boolean
 }
 
 export interface AdminUser {

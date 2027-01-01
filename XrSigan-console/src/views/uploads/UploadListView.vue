@@ -36,9 +36,11 @@ import {
   type UploadMeta,
 } from '@/api/uploads'
 import { tableActionIcon } from '@/utils/tableActionIcon'
+import { useAppStore } from '@/stores/app'
 
 const message = useMessage()
 const dialog = useDialog()
+const app = useAppStore()
 const loading = ref(false)
 const uploading = ref(false)
 const showUpload = ref(false)
@@ -286,12 +288,14 @@ const columns: DataTableColumns<AdminStoredFile> = [
             icon: OpenOutline,
             onClick: () => void openFile(row),
           }),
-          tableActionIcon({
-            title: '删除',
-            icon: TrashOutline,
-            type: 'error',
-            onClick: () => confirmDelete(row),
-          }),
+          ...(app.canPerm('uploads', 'delete')
+            ? [tableActionIcon({
+                title: '删除',
+                icon: TrashOutline,
+                type: 'error',
+                onClick: () => confirmDelete(row),
+              })]
+            : []),
         ],
       }),
   },
@@ -356,7 +360,7 @@ onUnmounted(() => {
           <template #icon><NIcon><RefreshOutline /></NIcon></template>
           重置
         </NButton>
-        <NButton type="primary" secondary @click="openUploadModal">
+        <NButton v-if="app.canPerm('uploads', 'create')" type="primary" secondary @click="openUploadModal">
           <template #icon><NIcon><CloudUploadOutline /></NIcon></template>
           上传
         </NButton>

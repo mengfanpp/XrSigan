@@ -40,20 +40,39 @@ public class AiKnowledgeUrlFetcher {
 
     public FetchedPage fetch(String rawUrl) throws IOException {
         URI uri = validatePublicHttpUrl(rawUrl);
-        Connection.Response response;
+        Connection.Response response = null;
+        URI finalUri = uri;
         try {
-            response = Jsoup.connect(uri.toString())
-                    .userAgent(USER_AGENT)
-                    .timeout(TIMEOUT_MS)
-                    .maxBodySize(MAX_BODY_BYTES)
-                    .followRedirects(true)
-                    .ignoreContentType(true)
-                    .execute();
+            for (int hop = 0; hop < 6; hop++) {
+                response = Jsoup.connect(finalUri.toString())
+                        .userAgent(USER_AGENT)
+                        .timeout(TIMEOUT_MS)
+                        .maxBodySize(MAX_BODY_BYTES)
+                        .followRedirects(false)
+                        .ignoreContentType(true)
+                        .execute();
+                int status = response.statusCode();
+                if (status < 300 || status >= 400) {
+                    break;
+                }
+                String location = response.header("Location");
+                if (!StringUtils.hasText(location)) {
+                    throw new IOException("抓取失败：跳转缺少 Location");
+                }
+                finalUri = validatePublicHttpUrl(finalUri.resolve(location.trim()).toString());
+                if (hop == 5) {
+                    throw new IOException("抓取失败：跳转次数过多");
+                }
+            }
+        } catch (IllegalArgumentException e) {
+            throw e;
         } catch (IOException e) {
             throw new IOException("抓取失败：" + e.getMessage(), e);
         }
-
-        URI finalUri = validatePublicHttpUrl(response.url().toExternalForm());
+        if (response == null) {
+            throw new IOException("抓取失败：没有响应");
+        }
+        finalUri = validatePublicHttpUrl(finalUri.toString());
         String contentType = response.contentType();
         if (contentType != null) {
             String ct = contentType.toLowerCase(Locale.ROOT);

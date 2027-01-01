@@ -20,6 +20,8 @@ public class AdminBootstrapDto {
     /** 已授权的动作权限码，如 users.delete、users.status（超管为全部定义） */
     private Set<String> permissions = new HashSet<>();
     private UserInfoDto user;
+    /** 当前密码已过期或仍是演示默认密码时为 true */
+    private boolean passwordExpired;
 
     public AdminBrandingDto getBranding() {
         return branding;
@@ -75,5 +77,13 @@ public class AdminBootstrapDto {
 
     public void setUser(UserInfoDto user) {
         this.user = user;
+    }
+
+    public boolean isPasswordExpired() {
+        return passwordExpired;
+    }
+
+    public void setPasswordExpired(boolean passwordExpired) {
+        this.passwordExpired = passwordExpired;
     }
 }

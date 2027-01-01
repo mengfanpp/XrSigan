@@ -23,8 +23,10 @@ import {
 } from '@vicons/ionicons5'
 import { deleteTag, fetchTagMeta, fetchTags, type AdminTag } from '@/api/tags'
 import { tableActionIcon } from '@/utils/tableActionIcon'
+import { useAppStore } from '@/stores/app'
 
 const router = useRouter()
+const app = useAppStore()
 const message = useMessage()
 const dialog = useDialog()
 const loading = ref(false)
@@ -125,22 +127,28 @@ const columns: DataTableColumns<AdminTag> = [
     render: (row) =>
       h(NSpace, { size: 2 }, {
         default: () => [
-          tableActionIcon({
-            title: '查看',
-            icon: EyeOutline,
-            onClick: () => router.push({ name: 'tags-detail', params: { id: row.id } }),
-          }),
-          tableActionIcon({
-            title: '编辑',
-            icon: CreateOutline,
-            onClick: () => router.push({ name: 'tags-edit', params: { id: row.id } }),
-          }),
-          tableActionIcon({
-            title: '删除',
-            icon: TrashOutline,
-            type: 'error',
-            onClick: () => confirmDelete(row),
-          }),
+          ...(app.canPerm('tags', 'read')
+            ? [tableActionIcon({
+                title: '查看',
+                icon: EyeOutline,
+                onClick: () => router.push({ name: 'tags-detail', params: { id: row.id } }),
+              })]
+            : []),
+          ...(app.canPerm('tags', 'update')
+            ? [tableActionIcon({
+                title: '编辑',
+                icon: CreateOutline,
+                onClick: () => router.push({ name: 'tags-edit', params: { id: row.id } }),
+              })]
+            : []),
+          ...(app.canPerm('tags', 'delete')
+            ? [tableActionIcon({
+                title: '删除',
+                icon: TrashOutline,
+                type: 'error',
+                onClick: () => confirmDelete(row),
+              })]
+            : []),
         ],
       }),
   },
@@ -188,7 +196,7 @@ onMounted(async () => {
           <template #icon><NIcon><RefreshOutline /></NIcon></template>
           重置
         </NButton>
-        <NButton type="primary" secondary @click="router.push({ name: 'tags-create' })">
+        <NButton v-if="app.canPerm('tags', 'create')" type="primary" secondary @click="router.push({ name: 'tags-create' })">
           <template #icon><NIcon><AddOutline /></NIcon></template>
           新建
         </NButton>

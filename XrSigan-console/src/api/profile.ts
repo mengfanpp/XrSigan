@@ -39,19 +39,14 @@ export function updateProfile(data: {
   return requestData<AdminProfile>({ url: '/api/v1/admin/profile', method: 'PUT', data })
 }
 
-export async function changePassword(data: {
+export function changePassword(data: {
   currentPassword: string
   newPassword: string
   confirmPassword: string
 }) {
-  const { sha256Hex } = await import('@/utils/hash')
   return requestData<void>({
     url: '/api/v1/admin/profile/change-password',
     method: 'POST',
-    data: {
-      currentPassword: await sha256Hex(data.currentPassword),
-      newPassword: await sha256Hex(data.newPassword),
-      confirmPassword: await sha256Hex(data.confirmPassword),
-    },
+    data,
   })
 }
