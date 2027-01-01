@@ -52,6 +52,19 @@
         </view>
       </view>
 
+      <view v-if="app.cmsEnabled" class="section">
+        <swiper v-if="banners.length" class="banner" circular autoplay indicator-dots indicator-color="rgba(255,255,255,.45)" indicator-active-color="#ffffff">
+          <swiper-item v-for="b in banners" :key="b.id" @click="openCmsLink(b.linkUrl)">
+            <image class="banner-img" :src="mediaUrl(b.imageUrl)" mode="aspectFill" />
+            <view v-if="b.title" class="banner-title ellipsis">{{ b.title }}</view>
+          </swiper-item>
+        </swiper>
+        <view v-if="site && site.slogan" class="card slogan">
+          <view class="slogan-name">{{ site.siteName }}</view>
+          <view class="slogan-text">{{ site.slogan }}</view>
+        </view>
+      </view>
+
       <view class="section">
         <view class="card">
           <view class="card-head"><text class="card-title">常用功能</text></view>
@@ -61,6 +74,37 @@
               <text class="grid-text">{{ item.title }}</text>
             </view>
           </view>
+        </view>
+      </view>
+
+      <view v-if="app.cmsEnabled" class="section">
+        <view class="card card-list terms-card">
+          <view class="card-head terms-head">
+            <text class="card-title">最新资讯</text>
+            <view class="card-more" hover-class="pressed" @click="go(ROUTES.articles)">
+              <text>全部</text>
+              <xr-icon name="right" size="26" color="#8a94a6" stroke="2" />
+            </view>
+          </view>
+          <xr-state v-if="cmsLoading && !articles.length" type="loading" :rows="2" />
+          <xr-state v-else-if="cmsError" type="error" compact :title="cmsError" action="重试" @action="loadCms" />
+          <xr-state v-else-if="!articles.length" compact icon="news" title="暂无资讯" />
+          <template v-else>
+            <view
+              v-for="(a, i) in articles"
+              :key="a.id"
+              class="news"
+              :class="{ 'news-last': i === articles.length - 1 }"
+              hover-class="pressed"
+              @click="openArticle(a)"
+            >
+              <view class="news-body">
+                <view class="news-title">{{ a.title }}</view>
+                <view class="news-meta">{{ a.categoryLabel }} · {{ formatDate(a.publishedAt) }}</view>
+              </view>
+              <xr-icon name="right" size="28" color="#b6bfcd" stroke="2" />
+            </view>
+          </template>
         </view>
       </view>
 
@@ -98,10 +142,13 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
+import { fetchCmsBanners, fetchCmsSite, fetchLatestArticles } from '@/api/cms'
 import { fetchTermsList } from '@/api/terms'
 import { useAppStore } from '@/store/app'
 import { PERMISSIONS, useUserStore } from '@/store/user'
+import { openArticle, openCmsLink, openCmsPage } from '@/utils/cms'
 import { formatDate, greeting, todayText } from '@/utils/format'
+import { mediaUrl } from '@/utils/media'
 import { ROUTES, go, goLogin } from '@/utils/nav'
 import { isHandledError } from '@/utils/request'
 import { openTerms, termsIcon } from '@/utils/terms'
@@ -115,6 +162,11 @@ const userError = ref('')
 const terms = ref([])
 const termsLoading = ref(true)
 const termsError = ref('')
+const site = ref(null)
+const banners = ref([])
+const articles = ref([])
+const cmsLoading = ref(false)
+const cmsError = ref('')
 
 const topTerms = computed(() => terms.value.slice(0, 3))
 const accountSub = computed(() => {
@@ -128,12 +180,21 @@ const shortcuts = computed(() => {
   if (!user.ready || user.can(PERMISSIONS.profilePassword)) {
     list.push({ title: '修改密码', icon: 'key', tone: 'orange', url: ROUTES.changePassword, auth: true })
   }
+  if (app.cmsEnabled) {
+    list.push({ title: '资讯', icon: 'news', tone: 'cyan', url: ROUTES.articles })
+    list.push({ title: '常见问题', icon: 'help', tone: 'orange', action: () => go(ROUTES.faq) })
+    list.push({ title: '关于我们', icon: 'building', tone: 'blue', action: () => openCmsPage('about') })
+  }
   list.push({ title: '条款规则', icon: 'file', tone: 'green', url: ROUTES.terms })
   list.push({ title: '关于', icon: 'info', tone: 'purple', url: ROUTES.about })
   return list
 })
 
 function open(item) {
+  if (item.action) {
+    item.action()
+    return
+  }
   if (item.auth && !user.isLoggedIn) goLogin(item.url)
   else go(item.url)
 }
@@ -144,6 +205,32 @@ async function loadUser() {
     await user.load()
   } catch (e) {
     if (!isHandledError(e)) userError.value = e.message
+  }
+}
+
+async function loadCms() {
+  if (!app.cmsEnabled) {
+    site.value = null
+    banners.value = []
+    articles.value = []
+    cmsError.value = ''
+    return
+  }
+  cmsLoading.value = true
+  cmsError.value = ''
+  try {
+    const [siteData, bannerData, articleData] = await Promise.all([
+      fetchCmsSite(),
+      fetchCmsBanners(),
+      fetchLatestArticles(5),
+    ])
+    site.value = siteData
+    banners.value = bannerData || []
+    articles.value = articleData || []
+  } catch (e) {
+    cmsError.value = e.message
+  } finally {
+    cmsLoading.value = false
   }
 }
 
@@ -159,15 +246,18 @@ async function loadTerms() {
   }
 }
 
-onShow(() => {
+onShow(async () => {
   hello.value = greeting()
   today.value = todayText()
   loadUser()
   loadTerms()
+  await app.loadBranding().catch(() => {})
+  loadCms()
 })
 
 onPullDownRefresh(async () => {
-  await Promise.all([loadUser(), loadTerms(), app.loadBranding().catch(() => {})])
+  await app.loadBranding().catch(() => {})
+  await Promise.all([loadUser(), loadTerms(), loadCms()])
   uni.stopPullDownRefresh()
 })
 </script>
@@ -254,6 +344,61 @@ onPullDownRefresh(async () => {
   margin-top: 16rpx;
   font-size: 25rpx;
   color: #334155;
+}
+.banner {
+  height: 280rpx;
+  margin-bottom: 24rpx;
+  overflow: hidden;
+  border-radius: 28rpx;
+}
+.banner swiper-item {
+  position: relative;
+}
+.banner-img {
+  width: 100%;
+  height: 280rpx;
+}
+.banner-title {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 36rpx 28rpx 20rpx;
+  font-size: 28rpx;
+  color: #ffffff;
+  background: linear-gradient(transparent, rgba(15, 23, 42, 0.55));
+}
+.slogan-name {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+.slogan-text {
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: #64748b;
+}
+.news {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 1px solid #f0f2f6;
+}
+.news-last {
+  border-bottom: none;
+}
+.news-body {
+  flex: 1;
+  min-width: 0;
+  margin-right: 12rpx;
+}
+.news-title {
+  font-size: 30rpx;
+  color: #1e293b;
+}
+.news-meta {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #8a94a6;
 }
 .terms-card {
   padding-top: 32rpx;

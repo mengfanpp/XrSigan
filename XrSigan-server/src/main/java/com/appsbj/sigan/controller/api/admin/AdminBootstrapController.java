@@ -107,7 +107,9 @@ public class AdminBootstrapController {
         }
         String systemVersion = appVersion.display(configuredVersion);
         boolean captchaEnabled = captchaService != null && captchaService.isCaptchaEnabled();
-        return new AdminBrandingDto(systemName, systemVersion, captchaEnabled);
+        AdminBrandingDto branding = new AdminBrandingDto(systemName, systemVersion, captchaEnabled);
+        branding.setCmsEnabled(cmsModuleProperties.isEnabled());
+        return branding;
     }
 
     private Map<String, Boolean> buildMenuPermissions(String username) {

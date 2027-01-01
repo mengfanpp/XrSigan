@@ -4,6 +4,7 @@ export interface AdminBranding {
   systemName: string
   systemVersion: string
   captchaEnabled?: boolean
+  cmsEnabled?: boolean
 }
 
 export interface AdminBootstrap {

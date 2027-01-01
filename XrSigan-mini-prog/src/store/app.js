@@ -7,12 +7,13 @@ import { versionText } from '@/utils/format'
 const KEY = 'xrsigan:branding'
 
 export const useAppStore = defineStore('app', () => {
-  const branding = ref(uni.getStorageSync(KEY) || { systemName: '', systemVersion: '', captchaEnabled: true })
+  const branding = ref(uni.getStorageSync(KEY) || { systemName: '', systemVersion: '', captchaEnabled: true, cmsEnabled: false })
   const loaded = ref(false)
 
   const appName = computed(() => branding.value.systemName || DEFAULT_APP_NAME)
   const version = computed(() => versionText(branding.value.systemVersion))
   const captchaEnabled = computed(() => !!branding.value.captchaEnabled)
+  const cmsEnabled = computed(() => !!branding.value.cmsEnabled)
 
   function setBranding(value) {
     if (!value) return
@@ -30,5 +31,5 @@ export const useAppStore = defineStore('app', () => {
     uni.removeStorageSync(KEY)
   }
 
-  return { branding, loaded, appName, version, captchaEnabled, setBranding, loadBranding, clearCache }
+  return { branding, loaded, appName, version, captchaEnabled, cmsEnabled, setBranding, loadBranding, clearCache }
 })

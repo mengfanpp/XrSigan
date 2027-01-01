@@ -9,6 +9,10 @@ export const ROUTES = {
   terms: '/pages/terms/list',
   termsDetail: '/pages/terms/detail',
   about: '/pages/about/about',
+  articles: '/pages/articles/list',
+  articleDetail: '/pages/articles/detail',
+  cmsPage: '/pages/cms/page',
+  faq: '/pages/cms/faq',
 }
 
 const TAB_ROUTES = [ROUTES.home, ROUTES.my]

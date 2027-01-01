@@ -42,7 +42,21 @@
       "style": { "navigationBarTitleText": "条款与规则", "enablePullDownRefresh": true }
     },
     { "path": "pages/terms/detail", "style": { "navigationBarTitleText": "条款详情" } },
-    { "path": "pages/about/about", "style": { "navigationBarTitleText": "关于" } }
+    { "path": "pages/about/about", "style": { "navigationBarTitleText": "关于" } },
+    {
+      "path": "pages/articles/list",
+      "style": {
+        "navigationBarTitleText": "资讯",
+        "enablePullDownRefresh": true,
+        "onReachBottomDistance": 80
+      }
+    },
+    { "path": "pages/articles/detail", "style": { "navigationBarTitleText": "资讯详情" } },
+    { "path": "pages/cms/page", "style": { "navigationBarTitleText": "详情" } },
+    {
+      "path": "pages/cms/faq",
+      "style": { "navigationBarTitleText": "常见问题", "enablePullDownRefresh": true }
+    }
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",

@@ -58,6 +58,23 @@ app:
 - `/articles/{slug}` 文章详情
 - `/sitemap.xml` XML 站点地图（供搜索引擎抓取）
 
+## 公开只读接口
+
+CMS 开启后，未登录也可访问 `/api/v1/cms/**`。`/api/v1/public/branding` 会返回 `cmsEnabled`，客户端据此决定是否展示内容入口。
+
+| 接口 | 说明 |
+|------|------|
+| `GET /api/v1/cms/site` | 站点名称、标语、联系方式和版权信息 |
+| `GET /api/v1/cms/banners` | 已发布 Banner，默认首页位置 |
+| `GET /api/v1/cms/articles` | 已发布文章列表，不含正文。支持 `category`、`page`、`size` |
+| `GET /api/v1/cms/articles/latest` | 最新文章，`limit` 默认 5 |
+| `GET /api/v1/cms/articles/{slug}` | 文章详情，正文已做 HTML 清洗 |
+| `GET /api/v1/cms/pages` | 已发布单页列表 |
+| `GET /api/v1/cms/pages/{slug}` | 单页详情，正文已做 HTML 清洗 |
+| `GET /api/v1/cms/faqs` | 已发布常见问题 |
+
+小程序在 CMS 开启时使用这些接口展示首页内容、资讯、单页和常见问题。
+
 ## 站点设置存储
 
 站点设置保存在 **`system_configs`** 表中，按粒度拆成 4 条 JSON 配置（`value_type = JSON`）：
