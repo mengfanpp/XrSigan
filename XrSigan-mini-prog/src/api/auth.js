@@ -15,8 +15,8 @@ export function login({ username, password, captcha, captchaId }) {
   return post('/api/v1/auth/login', { username, password: sha256Hex(password), captcha, captchaId }, PUBLIC)
 }
 
-export function logout(refreshToken) {
-  return post('/api/v1/auth/logout', { refreshToken }, PUBLIC)
+export function logout(refreshToken, accessToken) {
+  return post('/api/v1/auth/logout', { refreshToken, accessToken }, PUBLIC)
 }
 
 export function fetchPasswordPolicy() {

@@ -14,6 +14,7 @@ import com.appsbj.sigan.cms.service.CmsArticleService;
 import com.appsbj.sigan.cms.service.CmsBannerService;
 import com.appsbj.sigan.cms.service.CmsFaqService;
 import com.appsbj.sigan.cms.service.CmsPageService;
+import com.appsbj.sigan.cms.service.CmsSafeUrl;
 import com.appsbj.sigan.cms.service.CmsSiteSettingsService;
 import com.appsbj.sigan.web.HtmlSanitize;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -146,7 +147,7 @@ public class CmsPublicController {
         data.put("id", banner.getId());
         data.put("title", banner.getTitle());
         data.put("imageUrl", banner.getImageUrl());
-        data.put("linkUrl", banner.getLinkUrl());
+        data.put("linkUrl", CmsSafeUrl.safeOrEmpty(banner.getLinkUrl()));
         return data;
     }
 

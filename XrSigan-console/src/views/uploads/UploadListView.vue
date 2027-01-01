@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { h, onMounted, reactive, ref } from 'vue'
+import { h, onMounted, onUnmounted, reactive, ref } from 'vue'
 import {
   NButton,
   NCard,
@@ -28,6 +28,7 @@ import {
 } from '@vicons/ionicons5'
 import {
   deleteUpload,
+  fetchUploadBlob,
   fetchUploadMeta,
   fetchUploads,
   uploadFile,
@@ -46,6 +47,7 @@ const total = ref(0)
 const meta = ref<UploadMeta | null>(null)
 const uploadBizModule = ref('general')
 const pendingFile = ref<File | null>(null)
+const previewUrls = ref<Record<string, string>>({})
 
 const query = reactive({
   page: 1,
@@ -84,6 +86,7 @@ async function load() {
     })
     rows.value = page.content || []
     total.value = page.totalElements || 0
+    await refreshPreviews(rows.value)
   } catch (e) {
     message.error(e instanceof Error ? e.message : '加载失败')
   } finally {
@@ -139,6 +142,40 @@ async function submitUpload() {
   }
 }
 
+function revokePreviews() {
+  Object.values(previewUrls.value).forEach((url) => URL.revokeObjectURL(url))
+  previewUrls.value = {}
+}
+
+async function refreshPreviews(files: AdminStoredFile[]) {
+  revokePreviews()
+  const next: Record<string, string> = {}
+  await Promise.all(
+    files
+      .filter((row) => row.previewableImage && row.publicUrl)
+      .map(async (row) => {
+        try {
+          const blob = await fetchUploadBlob(row.publicUrl)
+          next[row.id] = URL.createObjectURL(blob)
+        } catch {
+          /* 预览失败时留空 */
+        }
+      }),
+  )
+  previewUrls.value = next
+}
+
+async function openFile(row: AdminStoredFile) {
+  try {
+    const blob = await fetchUploadBlob(row.publicUrl)
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener,noreferrer')
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (e) {
+    message.error(e instanceof Error ? e.message : '打开失败')
+  }
+}
+
 async function copyUrl(url: string) {
   try {
     await navigator.clipboard.writeText(url)
@@ -172,9 +209,9 @@ const columns: DataTableColumns<AdminStoredFile> = [
     key: 'preview',
     width: 72,
     render: (row) => {
-      if (row.previewableImage && row.publicUrl) {
+      if (row.previewableImage && previewUrls.value[row.id]) {
         return h('img', {
-          src: row.publicUrl,
+          src: previewUrls.value[row.id],
           alt: row.originalName,
           class: 'h-10 w-10 rounded border border-slate-200 object-contain bg-slate-50',
         })
@@ -247,7 +284,7 @@ const columns: DataTableColumns<AdminStoredFile> = [
           tableActionIcon({
             title: '打开',
             icon: OpenOutline,
-            onClick: () => window.open(row.publicUrl, '_blank'),
+            onClick: () => void openFile(row),
           }),
           tableActionIcon({
             title: '删除',
@@ -267,6 +304,10 @@ onMounted(async () => {
     /* ignore */
   }
   await load()
+})
+
+onUnmounted(() => {
+  revokePreviews()
 })
 </script>
 

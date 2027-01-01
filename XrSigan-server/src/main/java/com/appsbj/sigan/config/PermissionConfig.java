@@ -77,6 +77,10 @@ public class PermissionConfig implements PermissionConfigProvider {
     private static final Map<String, String[]> BASE_SPECIAL_URL_PERMISSIONS = new LinkedHashMap<String, String[]>() {{
         // 特殊操作需要明确指定（resource 使用复数形式，与 RequestMapping 一致）
         put("/users/*/toggle-status", new String[]{"users", "status"});
+        put("/users/meta", new String[]{"users", "list"});
+        put("/operation-logs/export", new String[]{"operation-logs", "list"});
+        put("/operation-logs/export/*", new String[]{"operation-logs", "list"});
+        put("/operation-logs/export/*/download", new String[]{"operation-logs", "list"});
         // GET /profile 会被推断成 profile.list（未定义）→ 403；个人中心只有 read/update/password
         put("/profile", new String[]{"profile", "read"});
         put("/profile/meta", new String[]{"profile", "read"});
@@ -296,6 +300,10 @@ public class PermissionConfig implements PermissionConfigProvider {
             // 组织/用户下拉：过滤器放行，由 Controller requireAny 校验
             if (urlPath.equals("/api/v1/admin/organizations/options")
                     || urlPath.equals("/api/v1/admin/users/options")) {
+                return false;
+            }
+            // CMS 图片上传可被多个编辑权限复用，过滤器放行后由控制器校验
+            if (urlPath.equals("/api/v1/admin/cms/upload/image")) {
                 return false;
             }
             return true;

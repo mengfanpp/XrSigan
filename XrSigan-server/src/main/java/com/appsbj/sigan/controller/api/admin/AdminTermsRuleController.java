@@ -7,6 +7,7 @@ import com.appsbj.sigan.system.dto.TermsRuleFormRequest;
 import com.appsbj.sigan.system.entity.TermsRule;
 import com.appsbj.sigan.system.service.TermsRuleService;
 import com.appsbj.sigan.user.service.PermissionService;
+import com.appsbj.sigan.web.HtmlSanitize;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,6 +57,7 @@ public class AdminTermsRuleController {
     public ResponseEntity<ApiResponse<AdminTermsRuleDto>> create(@RequestBody TermsRuleFormRequest request) {
         AdminApiSupport.require(permissionService, "terms-rules", "create");
         try {
+            sanitizeForm(request);
             TermsRule saved = termsRuleService.create(request);
             return ResponseEntity.ok(ApiResponse.success("创建成功", toDto(saved)));
         } catch (ValidationException e) {
@@ -72,6 +74,7 @@ public class AdminTermsRuleController {
             @PathVariable UUID id, @RequestBody TermsRuleFormRequest request) {
         AdminApiSupport.require(permissionService, "terms-rules", "update");
         try {
+            sanitizeForm(request);
             TermsRule saved = termsRuleService.update(id, request);
             return ResponseEntity.ok(ApiResponse.success("更新成功", toDto(saved)));
         } catch (ValidationException e) {
@@ -129,11 +132,22 @@ public class AdminTermsRuleController {
         dto.setId(rule.getId());
         dto.setTitle(rule.getTitle());
         dto.setSlug(rule.getSlug());
-        dto.setContent(rule.getContent());
+        dto.setContent(HtmlSanitize.content(rule.getContent()));
         dto.setSortOrder(rule.getSortOrder());
         dto.setStatus(rule.getStatus());
         dto.setCreatedAt(rule.getCreatedAt());
         dto.setUpdatedAt(rule.getUpdatedAt());
         return dto;
+    }
+
+    private static void sanitizeForm(TermsRuleFormRequest request) {
+        if (request == null) {
+            throw ValidationException.format("内容不能为空");
+        }
+        String sanitized = HtmlSanitize.content(request.getContent());
+        if (sanitized == null || sanitized.isBlank()) {
+            throw ValidationException.format("内容不能为空");
+        }
+        request.setContent(sanitized);
     }
 }

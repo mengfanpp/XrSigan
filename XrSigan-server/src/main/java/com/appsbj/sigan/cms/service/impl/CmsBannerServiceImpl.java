@@ -6,6 +6,7 @@ import com.appsbj.sigan.cms.dto.CmsBannerFormRequest;
 import com.appsbj.sigan.cms.entity.CmsBanner;
 import com.appsbj.sigan.cms.repository.CmsBannerRepository;
 import com.appsbj.sigan.cms.service.CmsBannerService;
+import com.appsbj.sigan.cms.service.CmsSafeUrl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -105,7 +106,7 @@ public class CmsBannerServiceImpl implements CmsBannerService {
         }
         banner.setTitle(trim(request.getTitle()));
         banner.setImageUrl(imageUrl);
-        banner.setLinkUrl(trim(request.getLinkUrl()));
+        banner.setLinkUrl(CmsSafeUrl.requireSafe(request.getLinkUrl(), true));
         banner.setLinkTarget(normalizeTarget(request.getLinkTarget()));
         banner.setPosition(normalizePosition(request.getPosition()));
         banner.setSortOrder(request.getSortOrder() != null ? request.getSortOrder() : 0);

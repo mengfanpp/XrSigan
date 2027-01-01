@@ -11,6 +11,7 @@ import com.appsbj.sigan.cms.service.CmsFaqService;
 import com.appsbj.sigan.cms.service.CmsLinkService;
 import com.appsbj.sigan.cms.service.CmsMenuService;
 import com.appsbj.sigan.cms.service.CmsPageService;
+import com.appsbj.sigan.cms.service.CmsSafeUrl;
 import com.appsbj.sigan.cms.service.CmsSiteSettingsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ui.Model;
@@ -41,7 +42,7 @@ public class CmsPortalModelAdvice {
     @ModelAttribute("headerMenu")
     public List<CmsMenuItemView> headerMenu() {
         try {
-            return menuService.buildMenuTree("header");
+            return sanitizeMenu(menuService.buildMenuTree("header"));
         } catch (Exception e) {
             return List.of();
         }
@@ -50,7 +51,7 @@ public class CmsPortalModelAdvice {
     @ModelAttribute("footerMenu")
     public List<CmsMenuItemView> footerMenu() {
         try {
-            return menuService.buildMenuTree("footer");
+            return sanitizeMenu(menuService.buildMenuTree("footer"));
         } catch (Exception e) {
             return List.of();
         }
@@ -58,7 +59,23 @@ public class CmsPortalModelAdvice {
 
     @ModelAttribute("footerLinks")
     public List<CmsLink> footerLinks() {
-        return linkService.listPublished();
+        return linkService.listPublished().stream().map(CmsPortalModelAdvice::sanitizeLink).toList();
+    }
+
+    private static List<CmsMenuItemView> sanitizeMenu(List<CmsMenuItemView> items) {
+        if (items == null) {
+            return List.of();
+        }
+        for (CmsMenuItemView item : items) {
+            item.setUrl(CmsSafeUrl.safeOrEmpty(item.getUrl()));
+            sanitizeMenu(item.getChildren());
+        }
+        return items;
+    }
+
+    private static CmsLink sanitizeLink(CmsLink link) {
+        link.setUrl(CmsSafeUrl.safeOrEmpty(link.getUrl()));
+        return link;
     }
 
     @ModelAttribute("portalPaths")

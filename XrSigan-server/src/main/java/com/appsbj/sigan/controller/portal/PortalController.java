@@ -101,6 +101,7 @@ public class PortalController extends BasePortalController {
     public String links(Model model) {
         CmsSiteSettings site = siteSettingsService.getOrCreate();
         List<CmsLink> links = linkService.listPublished();
+        links.forEach(link -> link.setUrl(com.appsbj.sigan.cms.service.CmsSafeUrl.safeOrEmpty(link.getUrl())));
         CmsPortalModelAdvice.applySeo(model, site, "友情链接", "合作伙伴与友情链接");
         model.addAttribute("links", links);
         model.addAttribute("pageTitle", "友情链接");

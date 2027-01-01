@@ -11,6 +11,7 @@ import com.appsbj.sigan.cms.entity.CmsMenuItem;
 import com.appsbj.sigan.cms.repository.CmsMenuItemRepository;
 import com.appsbj.sigan.cms.repository.CmsMenuRepository;
 import com.appsbj.sigan.cms.service.CmsMenuService;
+import com.appsbj.sigan.cms.service.CmsSafeUrl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -226,9 +227,7 @@ public class CmsMenuServiceImpl implements CmsMenuService {
         if (title.isBlank()) {
             throw ValidationException.format("标题不能为空");
         }
-        if (url.isBlank()) {
-            throw ValidationException.format("链接地址不能为空");
-        }
+        url = CmsSafeUrl.requireSafe(url, false);
 
         UUID parentId = null;
         if (request.getParentId() != null && !request.getParentId().isBlank()) {

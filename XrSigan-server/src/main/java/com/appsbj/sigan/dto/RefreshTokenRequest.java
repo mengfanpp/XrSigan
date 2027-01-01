@@ -12,6 +12,9 @@ public class RefreshTokenRequest {
     
     @NotBlank(message = "Refresh Token不能为空")
     private String refreshToken;
+
+    /** 退出登录时可选，用于立刻吊销当前 access token */
+    private String accessToken;
     
     public RefreshTokenRequest() {
     }
@@ -26,6 +29,14 @@ public class RefreshTokenRequest {
     
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
+    }
+
+    public String getAccessToken() {
+        return accessToken;
+    }
+
+    public void setAccessToken(String accessToken) {
+        this.accessToken = accessToken;
     }
 }
 

@@ -34,7 +34,10 @@ public class PortalHomeController extends BasePortalController {
         CmsSiteSettings site = siteSettingsService.getOrCreate();
         CmsPortalModelAdvice.applySeo(model, site, site.getSiteName(), site.getSlogan());
         model.addAttribute("pageTitle", site.getSiteName());
-        model.addAttribute("banners", bannerService.listPublishedByPosition(CmsBanner.POSITION_HOME));
+        var banners = bannerService.listPublishedByPosition(CmsBanner.POSITION_HOME);
+        banners.forEach(banner -> banner.setLinkUrl(
+                com.appsbj.sigan.cms.service.CmsSafeUrl.safeOrEmpty(banner.getLinkUrl())));
+        model.addAttribute("banners", banners);
         model.addAttribute("latestArticles", articleService.listLatestPublished(6));
         return "portal/index";
     }

@@ -148,6 +148,9 @@ public class SecurityConfig {
             .httpBasic(basic -> basic.disable())
             .logout(logout -> logout.disable());
 
+        if (jwtAuthenticationFilter != null) {
+            http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        }
         if (corsConfigurationSource != null) {
             http.cors(cors -> cors.configurationSource(corsConfigurationSource));
         }

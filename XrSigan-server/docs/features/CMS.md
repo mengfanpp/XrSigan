@@ -43,7 +43,7 @@ app:
 | 常见问题 | `/console/cms/faqs` |
 | 友情链接 | `/console/cms/links` |
 
-图片上传保存在本地上传目录，通过 `/files/{id}` 访问；Banner 与文章封面支持本地上传或粘贴外链 URL。
+图片上传保存在本地上传目录，通过 `/files/{id}` 访问；Banner 与文章封面支持本地上传或粘贴外链 URL。CMS 上传的文件可匿名访问，其他业务模块的文件需要登录。菜单、Banner 和友情链接只接受站内路径，以及 `http`、`https`、`mailto` 地址。
 
 ## 前台页面
 

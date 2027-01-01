@@ -8,6 +8,7 @@ import com.appsbj.sigan.dto.admin.AdminUserDto;
 import com.appsbj.sigan.service.PasswordPolicyService;
 import com.appsbj.sigan.user.entity.Organization;
 import com.appsbj.sigan.user.entity.Role;
+import com.appsbj.sigan.user.entity.RoleConstants;
 import com.appsbj.sigan.user.entity.User;
 import com.appsbj.sigan.user.service.OrganizationService;
 import com.appsbj.sigan.user.service.PermissionService;
@@ -196,7 +197,10 @@ public class AdminUserController {
         meta.put("passwordHint", passwordPolicyService.getPasswordHint());
         meta.put("passwordMinLength", passwordPolicyService.getPasswordMinLength());
 
-        List<Map<String, Object>> roles = roleService.findAll().stream().map(role -> {
+        boolean actorIsSuperAdmin = currentUserIsSuperAdmin();
+        List<Map<String, Object>> roles = roleService.findAll().stream()
+                .filter(role -> actorIsSuperAdmin || !RoleConstants.ADMIN_CODE.equals(role.getCode()))
+                .map(role -> {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("id", role.getId().toString());
             item.put("name", role.getName());
@@ -259,6 +263,7 @@ public class AdminUserController {
             if (user.isSuperAdmin()) {
                 throw new ValidationException("超级管理员不允许编辑");
             }
+            initializeRoles(List.of(user));
         }
 
         user.setUsername(form.getUsername());
@@ -279,7 +284,7 @@ public class AdminUserController {
             throw new ValidationException("密码不能为空");
         }
 
-        updateUserRoles(user, form.getRoleIds());
+        updateUserRoles(user, form.getRoleIds(), creating);
         return userService.save(user);
     }
 
@@ -354,7 +359,9 @@ public class AdminUserController {
         }
     }
 
-    private void updateUserRoles(User user, List<String> roleIds) {
+    private void updateUserRoles(User user, List<String> roleIds, boolean creating) {
+        boolean actorIsSuperAdmin = currentUserIsSuperAdmin();
+        boolean targetHadAdmin = !creating && userHasAdminRole(user);
         Set<Role> roles = new HashSet<>();
         if (roleIds != null) {
             for (String roleId : roleIds) {
@@ -363,11 +370,31 @@ public class AdminUserController {
                 }
                 Role role = roleService.findById(UUID.fromString(roleId));
                 if (role != null) {
+                    if (RoleConstants.ADMIN_CODE.equals(role.getCode()) && !actorIsSuperAdmin && !targetHadAdmin) {
+                        throw new ValidationException("只有超级管理员可以授予管理员角色");
+                    }
                     roles.add(role);
                 }
             }
         }
+        if (!actorIsSuperAdmin && targetHadAdmin) {
+            user.getRoles().stream()
+                    .filter(role -> RoleConstants.ADMIN_CODE.equals(role.getCode()))
+                    .forEach(roles::add);
+        }
         user.setRoles(roles);
+    }
+
+    private static boolean userHasAdminRole(User user) {
+        if (user.getRoles() == null) {
+            return false;
+        }
+        return user.getRoles().stream().anyMatch(role -> RoleConstants.ADMIN_CODE.equals(role.getCode()));
+    }
+
+    private boolean currentUserIsSuperAdmin() {
+        User actor = userService.findByUsername(AdminApiSupport.currentUsername());
+        return actor != null && actor.isSuperAdmin();
     }
 
     private void setOrganizationCodes(User user, String organizationId) {

@@ -6,6 +6,7 @@ import com.appsbj.sigan.cms.dto.CmsLinkFormRequest;
 import com.appsbj.sigan.cms.entity.CmsLink;
 import com.appsbj.sigan.cms.repository.CmsLinkRepository;
 import com.appsbj.sigan.cms.service.CmsLinkService;
+import com.appsbj.sigan.cms.service.CmsSafeUrl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -102,9 +103,7 @@ public class CmsLinkServiceImpl implements CmsLinkService {
         if (name.isBlank()) {
             throw ValidationException.format("名称不能为空");
         }
-        if (url.isBlank()) {
-            throw ValidationException.format("链接不能为空");
-        }
+        url = CmsSafeUrl.requireSafe(url, false);
         link.setName(name);
         link.setUrl(url);
         link.setLogoUrl(trim(request.getLogoUrl()));

@@ -1,5 +1,5 @@
 import type { PageResult } from '@/types/admin'
-import { requestData } from '@/utils/request'
+import { http, requestData } from '@/utils/request'
 
 export interface AdminStoredFile {
   id: string
@@ -61,6 +61,11 @@ export function uploadFile(file: File, bizModule = 'general') {
     // 去掉默认 application/json，由浏览器自动带 multipart boundary
     headers: { 'Content-Type': undefined as unknown as string },
   })
+}
+
+export async function fetchUploadBlob(publicUrl: string): Promise<Blob> {
+  const { data } = await http.get<Blob>(publicUrl, { responseType: 'blob' })
+  return data
 }
 
 export function deleteUpload(id: string, physical = true) {

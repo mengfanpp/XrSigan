@@ -225,10 +225,19 @@ public class ApiAuthController {
     }
 
     @PostMapping(value = "/logout", consumes = "application/json", produces = "application/json")
-    public ResponseEntity<ApiResponse<Void>> logout(@RequestBody(required = false) RefreshTokenRequest request) {
+    public ResponseEntity<ApiResponse<Void>> logout(
+            @RequestBody(required = false) RefreshTokenRequest request,
+            jakarta.servlet.http.HttpServletRequest httpRequest) {
         String refreshToken = request != null ? request.getRefreshToken() : null;
-        if (StringUtils.hasText(refreshToken)) {
-            authTokenService.revoke(refreshToken);
+        String accessToken = request != null ? request.getAccessToken() : null;
+        if (!StringUtils.hasText(accessToken)) {
+            String authorization = httpRequest.getHeader("Authorization");
+            if (StringUtils.hasText(authorization) && authorization.startsWith("Bearer ")) {
+                accessToken = authorization.substring("Bearer ".length()).trim();
+            }
+        }
+        if (StringUtils.hasText(refreshToken) || StringUtils.hasText(accessToken)) {
+            authTokenService.revoke(refreshToken, accessToken);
         }
         return ResponseEntity.ok(ApiResponse.success("已退出登录", null));
     }

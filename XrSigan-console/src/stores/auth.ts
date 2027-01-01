@@ -80,8 +80,9 @@ export const useAuthStore = defineStore('auth', () => {
 
   function logout() {
     const refreshToken = getRefreshToken()
-    if (refreshToken) {
-      void logoutApi(refreshToken).catch(() => {
+    const token = getAccessToken()
+    if (refreshToken || token) {
+      void logoutApi(refreshToken || '', token).catch(() => {
         /* 吊销失败不阻断本地登出 */
       })
     }

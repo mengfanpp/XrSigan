@@ -1,6 +1,8 @@
 package com.appsbj.sigan.controller.portal;
 
+import com.appsbj.sigan.system.dto.TermsRuleView;
 import com.appsbj.sigan.system.service.TermsRuleService;
+import com.appsbj.sigan.web.HtmlSanitize;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -22,7 +24,13 @@ public class TermsRulePublicPageController {
     public String page(@PathVariable String slug, Model model, HttpServletResponse response) {
         return termsRuleService.findPublicBySlug(slug)
                 .map(view -> {
-                    model.addAttribute("termsRule", view);
+                    model.addAttribute("termsRule", new TermsRuleView(
+                            view.id(),
+                            view.slug(),
+                            view.title(),
+                            HtmlSanitize.content(view.content()),
+                            view.sortOrder(),
+                            view.updatedAt()));
                     return "public/terms-rule";
                 })
                 .orElseGet(() -> {

@@ -7,6 +7,7 @@ import com.appsbj.sigan.dto.SingleSessionForm;
 import com.appsbj.sigan.dto.admin.AdminSystemConfigDto;
 import com.appsbj.sigan.security.security.LoginProtectionConfigKeys;
 import com.appsbj.sigan.security.session.SingleSessionConfigKeys;
+import com.appsbj.sigan.ai.config.AiProviderConfigKeys;
 import com.appsbj.sigan.system.entity.SystemConfig;
 import com.appsbj.sigan.system.service.SystemConfigService;
 import com.appsbj.sigan.user.service.PermissionService;
@@ -43,7 +44,8 @@ public class AdminSettingsController {
         List<AdminSystemConfigDto> list = systemConfigService.findActive().stream()
                 .filter(item -> !LoginProtectionConfigKeys.ENABLED.equals(item.getConfigKey())
                         && !LoginProtectionConfigKeys.CONFIG.equals(item.getConfigKey())
-                        && !SingleSessionConfigKeys.ENABLED.equals(item.getConfigKey()))
+                        && !SingleSessionConfigKeys.ENABLED.equals(item.getConfigKey())
+                        && !AiProviderConfigKeys.PROVIDER.equals(item.getConfigKey()))
                 .map(this::toDto)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(ApiResponse.success("获取成功", list));
@@ -86,7 +88,8 @@ public class AdminSettingsController {
             if (config == null) {
                 return ResponseEntity.ok(ApiResponse.error("配置不存在"));
             }
-            if (isProtectedConfigKey(config.getConfigKey())) {
+            if (isProtectedConfigKey(config.getConfigKey())
+                    || AiProviderConfigKeys.PROVIDER.equals(config.getConfigKey())) {
                 return ResponseEntity.ok(ApiResponse.error("内置配置不允许删除"));
             }
             systemConfigService.deleteById(UUID.fromString(id));
@@ -139,11 +142,17 @@ public class AdminSettingsController {
         if (form.getConfigKey() == null || form.getConfigKey().isBlank()) {
             throw new ValidationException("配置键不能为空");
         }
+        if (AiProviderConfigKeys.PROVIDER.equals(form.getConfigKey().trim())) {
+            throw new ValidationException("AI 供应商配置请在 AI 设置中修改");
+        }
         SystemConfig config;
         if (form.getId() != null) {
             config = systemConfigService.findById(form.getId());
             if (config == null) {
                 throw new ValidationException("配置不存在");
+            }
+            if (AiProviderConfigKeys.PROVIDER.equals(config.getConfigKey())) {
+                throw new ValidationException("AI 供应商配置请在 AI 设置中修改");
             }
             if (isProtectedConfigKey(config.getConfigKey())) {
                 form.setConfigKey(config.getConfigKey());

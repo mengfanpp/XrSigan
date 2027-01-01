@@ -84,9 +84,9 @@ export const useUserStore = defineStore('user', () => {
   async function logout() {
     const s = getSession()
     clearSession()
-    if (s && s.refreshToken) {
+    if (s && (s.refreshToken || s.token)) {
       try {
-        await authApi.logout(s.refreshToken)
+        await authApi.logout(s.refreshToken, s.token)
       } catch (e) {
         // 服务端吊销失败不影响本地退出
       }

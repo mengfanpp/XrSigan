@@ -83,11 +83,11 @@ export function refreshTokenApi(refreshToken: string) {
   })
 }
 
-export function logoutApi(refreshToken: string) {
+export function logoutApi(refreshToken: string, accessToken?: string | null) {
   return requestData<void>({
     url: '/api/v1/auth/logout',
     method: 'POST',
-    data: { refreshToken },
+    data: { refreshToken, accessToken: accessToken || undefined },
     skipAuth: true,
   })
 }

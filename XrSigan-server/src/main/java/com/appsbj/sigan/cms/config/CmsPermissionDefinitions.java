@@ -34,6 +34,16 @@ public final class CmsPermissionDefinitions {
 
         Map<String, String[]> special = new LinkedHashMap<>();
         special.put("/cms-menus/*/items/reorder", new String[]{"cms-menus", "update"});
+        special.put("/cms-pages/*/enable", new String[]{"cms-pages", "update"});
+        special.put("/cms-pages/*/disable", new String[]{"cms-pages", "update"});
+        special.put("/cms-faqs/*/enable", new String[]{"cms-faqs", "update"});
+        special.put("/cms-faqs/*/disable", new String[]{"cms-faqs", "update"});
+        special.put("/cms-links/*/enable", new String[]{"cms-links", "update"});
+        special.put("/cms-links/*/disable", new String[]{"cms-links", "update"});
+        special.put("/cms-articles/*/enable", new String[]{"cms-articles", "update"});
+        special.put("/cms-articles/*/disable", new String[]{"cms-articles", "update"});
+        special.put("/cms-banners/*/enable", new String[]{"cms-banners", "update"});
+        special.put("/cms-banners/*/disable", new String[]{"cms-banners", "update"});
         SPECIAL_URL_PERMISSIONS = Collections.unmodifiableMap(special);
 
         PERMISSION_DEFINITIONS = Collections.unmodifiableList(Arrays.asList(
