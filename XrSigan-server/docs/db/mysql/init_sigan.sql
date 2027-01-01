@@ -429,3 +429,19 @@ ON DUPLICATE KEY UPDATE updated_at = NOW();
 
 UPDATE users SET password_changed_at = NOW()
 WHERE password_changed_at IS NULL;
+
+CREATE TABLE IF NOT EXISTS stored_files (
+    id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+    original_name VARCHAR(255) NOT NULL,
+    stored_path VARCHAR(500) NOT NULL,
+    public_url VARCHAR(1000) NOT NULL,
+    content_type VARCHAR(100),
+    file_size BIGINT NOT NULL,
+    category VARCHAR(20) NOT NULL DEFAULT 'other',
+    storage_type VARCHAR(20) NOT NULL DEFAULT 'local',
+    biz_module VARCHAR(50),
+    uploaded_by VARCHAR(100),
+    status INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='上传文件台账';

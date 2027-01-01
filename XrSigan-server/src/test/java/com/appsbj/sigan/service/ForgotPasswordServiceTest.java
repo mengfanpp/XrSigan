@@ -93,6 +93,12 @@ class ForgotPasswordServiceTest {
     }
 
     @Test
+    void unknownEmailDoesNotRevealRegistration() {
+        when(userService.findByEmail(EMAIL)).thenReturn(null);
+        assertEquals("验证码已发送，请查收邮件", service.sendVerificationCode(EMAIL));
+    }
+
+    @Test
     void redisReadFailureDoesNotResetPassword() {
         when(userService.findByEmail(EMAIL)).thenReturn(user);
         redis.when(() -> RedisUtil.getAndDelete(CODE_KEY)).thenThrow(new IllegalStateException("redis down"));

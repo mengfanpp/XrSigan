@@ -17,7 +17,7 @@ import {
 } from 'naive-ui'
 import { ArrowBackOutline, SaveOutline } from '@vicons/ionicons5'
 import { createUser, fetchUser, fetchUserMeta, updateUser } from '@/api/users'
-import { fetchOrganizations, type AdminOrganization } from '@/api/organizations'
+import { fetchOrganizationOptions, type AdminOrganization } from '@/api/organizations'
 import type { UserMeta } from '@/types/admin'
 import OrgTreePicker from '@/components/OrgTreePicker.vue'
 
@@ -49,9 +49,9 @@ const form = reactive({
 async function load() {
   loading.value = true
   try {
-    const [metaData, tree] = await Promise.all([fetchUserMeta(), fetchOrganizations()])
+    const [metaData, options] = await Promise.all([fetchUserMeta(), fetchOrganizationOptions()])
     meta.value = metaData
-    orgTree.value = tree || []
+    orgTree.value = (options || []).map((item) => ({ id: item.id, name: item.name }))
     if (isEdit.value) {
       const user = await fetchUser(editingId.value)
       form.username = user.username

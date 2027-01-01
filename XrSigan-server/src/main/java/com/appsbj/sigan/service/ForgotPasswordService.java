@@ -86,8 +86,7 @@ public class ForgotPasswordService {
         User user = userService.findByEmail(email);
         if (user == null) {
             logger.warn("发送验证码失败：用户不存在 - {}", email);
-            // 提示用户邮箱未注册
-            return "该邮箱未注册，请检查邮箱地址是否正确";
+            return "验证码已发送，请查收邮件";
         }
         
         // 检查发送间隔（1分钟内只能发送1次）

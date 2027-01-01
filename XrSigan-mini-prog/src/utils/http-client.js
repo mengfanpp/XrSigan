@@ -42,6 +42,14 @@ function toError(status, body) {
   return new ApiError(status >= 500 ? '服务暂时不可用，请稍后再试' : `请求失败（${status}）`, { status })
 }
 
+function isRefreshAuthFailure(body) {
+  const code = body.errorCode || body.code || ''
+  const message = body.message || ''
+  return code === ErrorCode.KICKED
+    || code === ErrorCode.DISABLED
+    || /无效|过期|禁用|其他设备|类型错误|用户不存在|重新登录/.test(message)
+}
+
 function sessionEndReason(code, message) {
   if (code === ErrorCode.KICKED) return ErrorCode.KICKED
   // 刷新接口在账号被禁用时只返回文字，没有错误码
@@ -87,8 +95,9 @@ export function createHttpClient({ send, session, onSessionEnd, onPasswordExpire
       session.save(body.data)
       return body.data.token
     }
-    // 服务端故障或限流时保留登录状态
+    // 服务端故障、限流或非鉴权失败时保留登录状态
     if (status >= 500 || status === 429 || !isApiResponse(body)) throw toError(status, body)
+    if (!isRefreshAuthFailure(body)) throw toError(status, body)
     throw endSession(body.errorCode, body.message)
   }
 

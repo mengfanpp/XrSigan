@@ -134,6 +134,12 @@ public class AdminTaskController {
                 if (businessIdObj != null) businessIdStr = businessIdObj.toString();
             }
 
+            ApprovalNode matchedNode = approved && businessType != null
+                    ? resolveCurrentNode(processInstanceId, businessType)
+                    : null;
+            String userId = auth != null ? auth.getName() : null;
+            workflowService.approveTask(processInstanceId, userId, approved, comment);
+
             if (businessType != null && businessIdStr != null && approver != null
                     && approvalRecordRepository != null) {
                 try {
@@ -146,7 +152,6 @@ public class AdminTaskController {
                     record.setComment(comment);
 
                     if (approved) {
-                        ApprovalNode matchedNode = resolveCurrentNode(processInstanceId, businessType);
                         record.setNode(matchedNode);
                     } else {
                         record.setApprovalStatus(ApprovalRecord.ApprovalStatus.REJECTED);
@@ -157,9 +162,6 @@ public class AdminTaskController {
                     // 审计失败不阻断审批
                 }
             }
-
-            String userId = auth != null ? auth.getName() : null;
-            workflowService.approveTask(processInstanceId, userId, approved, comment);
             return ResponseEntity.ok(ApiResponse.success(approved ? "审批成功" : "已拒绝", null));
         } catch (Exception e) {
             return ResponseEntity.ok(ApiResponse.error((approved ? "审批" : "拒绝") + "失败：" + e.getMessage()));

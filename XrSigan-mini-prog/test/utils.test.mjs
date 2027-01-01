@@ -80,6 +80,7 @@ test('刷新遇到网络或服务故障时保留登录', async () => {
   const handlers = [
     () => { throw new ApiError('net', { code: ErrorCode.NETWORK }) },
     () => ({ status: 502, body: 'Bad Gateway' }),
+    () => fail(200, undefined, '刷新Token失败'),
   ]
   for (const h of handlers) {
     const { state, get } = setup(h, { expiring: true })

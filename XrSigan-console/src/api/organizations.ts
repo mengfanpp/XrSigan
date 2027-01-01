@@ -29,6 +29,13 @@ export interface OrgMeta {
   orgTypes: { value: string; label: string }[]
 }
 
+export function fetchOrganizationOptions() {
+  return requestData<{ id: string; name: string }[]>({
+    url: '/api/v1/admin/organizations/options',
+    method: 'GET',
+  })
+}
+
 export function fetchOrganizations(keyword?: string) {
   return requestData<AdminOrganization[]>({
     url: '/api/v1/admin/organizations',

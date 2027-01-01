@@ -87,15 +87,15 @@ public class ApiAuthController {
                 return ResponseEntity.ok(ApiResponse.error("用户名或密码错误"));
             }
 
-            if (user.isDisabled()) {
-                logger.warn("登录失败：用户已禁用 - {}", request.getUsername());
-                return ResponseEntity.ok(ApiResponse.error("用户已被禁用，请联系管理员"));
-            }
-
             if (!userService.checkPassword(user, request.getPassword())) {
                 logger.warn("登录失败：密码错误 - {}", request.getUsername());
                 loginProtectionService.recordLoginFailure(LoginProtectionChannel.API, request.getUsername());
                 return ResponseEntity.ok(ApiResponse.error("用户名或密码错误"));
+            }
+
+            if (user.isDisabled()) {
+                logger.warn("登录失败：用户已禁用 - {}", request.getUsername());
+                return ResponseEntity.ok(ApiResponse.error("用户已被禁用，请联系管理员"));
             }
 
             AuthTokenPair tokens = authTokenService.issue(user.getUsername());

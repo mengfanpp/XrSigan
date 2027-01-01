@@ -25,7 +25,28 @@ public class PortalLegacyRedirectController {
         if (target.isEmpty()) {
             target = "/";
         }
+        if (!isSafeInternalPath(target)) {
+            target = "/";
+        }
         String query = request.getQueryString();
+        if (query != null && (query.indexOf('\r') >= 0 || query.indexOf('\n') >= 0)) {
+            query = null;
+        }
         return "redirect:" + target + (query != null ? "?" + query : "");
+    }
+
+    static boolean isSafeInternalPath(String target) {
+        if (target == null || target.isEmpty() || target.charAt(0) != '/') {
+            return false;
+        }
+        if (target.startsWith("//") || target.indexOf('\\') >= 0 || target.indexOf(':') >= 0) {
+            return false;
+        }
+        for (int i = 0; i < target.length(); i++) {
+            if (target.charAt(i) < 0x20) {
+                return false;
+            }
+        }
+        return true;
     }
 }
