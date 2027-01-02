@@ -130,7 +130,7 @@ app:
     allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:*,http://127.0.0.1:*}
     allow-credentials: true
   cms:
-    # 启用步骤见 docs/db/CMS_MODULE.md
+    # 启用步骤见 docs/features/CMS.md
     enabled: false
   security:
     single-session:
@@ -144,7 +144,7 @@ app:
   home:
     redirect: /console/
   workflow:
-    # 启用步骤见 docs/db/WORKFLOW_MODULE.md
+    # 启用步骤见 docs/features/工作流.md
     enabled: false
   ai:
     enabled: false

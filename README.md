@@ -57,6 +57,25 @@ cd ../XrSigan-console && npm ci && npm run build
 
 默认演示账号仅用于本地开发：`admin` / `aaaaaa`。生产环境请立即修改。
 
+## 文档
+
+从 [文档目录](XrSigan-server/docs/README.md) 进入。常用入口：
+
+| 文档 | 说明 |
+|------|------|
+| [架构概览](XrSigan-server/docs/development/ARCHITECTURE.md) | 仓库划分、请求链路、可选模块和扩展点 |
+| [部署说明](XrSigan-server/docs/launch/DEPLOYMENT.md) | 端口、源码、Compose、小程序部署和生产注意 |
+| [数据库脚本说明](XrSigan-server/docs/db/README.md) | MySQL 与 PostgreSQL 初始化 |
+| [CMS](XrSigan-server/docs/features/CMS.md) | 官网门户，默认关闭 |
+| [工作流](XrSigan-server/docs/features/工作流.md) | 审批流程，默认关闭 |
+| [AI 助手](XrSigan-server/docs/development/SPRING_AI_AGENT.md) | 对话、知识库和工具调用，默认关闭 |
+| [API 响应格式](XrSigan-server/docs/api/API%20响应格式说明.md) | 统一 JSON 结构 |
+| [登录会话说明](XrSigan-server/docs/api/登录会话说明.md) | Cookie 会话、刷新和退出 |
+| [小程序端](XrSigan-mini-prog/README.md) | 微信小程序和 H5 |
+| [贡献指南](CONTRIBUTING.md) | 本地构建、CI 和发版 |
+
+本地源码启动后，开发环境 Swagger UI：`http://localhost:8088/swagger-ui.html`。生产环境会关闭。
+
 ## 用 Docker Compose 从源码构建
 
 ```bash

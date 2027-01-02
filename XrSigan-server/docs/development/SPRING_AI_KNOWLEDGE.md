@@ -1,9 +1,6 @@
-# AI 知识库管理（分库 / 多格式 / 标签）
+# AI 知识库
 
-> 分支：`feature/spring-ai-spike`  
-> 入口：AI 助手 → **知识库**（与对话 / 配置并列）  
-> 增强说明：`SPRING_AI_KNOWLEDGE_V2.md`  
-> 知识库是 Agent 的**文档记忆**；实时状态查询见 [SPRING_AI_AGENT.md](SPRING_AI_AGENT.md)
+入口：管理端「AI 助手 → 知识库」。知识库是对话的文档记忆；实时状态查询见 [SPRING_AI_AGENT.md](SPRING_AI_AGENT.md)。
 
 ## 目标
 
@@ -31,22 +28,26 @@ classpath:ai-knowledge/**/*.md     （只读，打入默认库；含 SCHEMA.md �
 |------|------|
 | 知识库 | 表 `ai_knowledge_libraries`（含 `extra_dirs` JSON） |
 | 上传文件 | 磁盘：`app.ai.rag.upload-dir`；元数据：`ai_knowledge_files`（library_id / file_ext / tags / **source_url**） |
-| 向量分片 | `~/.xrsigan/ai-vector-stores/{libraryId}.json`（`store-path` 同级目录） |
+| 向量分片 | `{XRSIGAN_DATA_DIR}/ai-vector-stores/{libraryId}.json`。未设置时默认 `~/.xrsigan/`，Compose 里是 `/data` |
 | 旧单一文件 | `app.ai.rag.store-path`（仅启动兼容；全量重建后归档 `.bak`） |
 
-## API（权限 `ai.chat`）
+默认库 `default`：启动时若不存在则创建。向量按库分片，由 `AiLibraryVectorStore` 聚合检索。对话请求可带 `libraryId`、`tags[]`。
+
+Office / PDF 用 Apache Tika 抽文本。
+
+## API（权限 `ai.chat`，前缀 `/api/v1/admin/ai`）
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
-| GET | `/knowledge/status` | 索引状态（含 `autoReindexMode` / `indexingLibraryId` / `indexingChunkDone` / `indexingChunkTotal` / `lastError`） |
-| POST | `/knowledge/reindex?libraryId=` | 重建；`libraryId` 空=全部，有值=当前库。失败时返回具体原因（超时、第几批 Embedding 失败） |
+| GET | `/knowledge/status` | 索引状态 |
+| POST | `/knowledge/reindex?libraryId=` | 重建；`libraryId` 空则全部 |
 | CRUD | `/knowledge/libraries` | 知识库 |
 | GET/PUT | `/knowledge/libraries/{id}/dirs` | 库内目录 |
-| GET/PUT | `/knowledge/dirs` | 兼容：默认库目录 |
+| GET/PUT | `/knowledge/dirs` | 默认库目录 |
 | GET | `/knowledge/files?libraryId=&tag=&origin=` | `origin=upload\|url\|all` |
-| POST | `/knowledge/files?libraryId=&tags=` | 多格式上传（可 `reindexStarted`） |
-| POST | `/knowledge/files/from-url` | 抓取公开网页 → `.md`（SPA 回退 title/meta/JSON-LD） |
-| DELETE | `/knowledge/files/{id}` | 删库+删文件 |
+| POST | `/knowledge/files?libraryId=&tags=` | 多格式上传 |
+| POST | `/knowledge/files/from-url` | 抓取公开网页 |
+| DELETE | `/knowledge/files/{id}` | 删除文件 |
 
 对话请求可选 `libraryId`、`tags[]`（advisor 过滤；分片路由 + metadata 双保险）。
 

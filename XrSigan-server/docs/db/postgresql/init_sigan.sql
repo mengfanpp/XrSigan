@@ -177,7 +177,7 @@ CREATE TABLE organizations (
 -- ============================================
 -- 流程管理默认关闭（app.workflow.enabled=false）。
 -- 启用流程管理时请执行：docs/db/postgresql/init_workflow.sql
--- 详见：docs/db/WORKFLOW_MODULE.md
+-- 详见：docs/features/工作流.md
 
 -- ============================================
 -- 3. 系统管理模块

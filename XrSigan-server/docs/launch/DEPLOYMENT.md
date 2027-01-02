@@ -1,5 +1,17 @@
 # 部署说明
 
+## 端口
+
+| 服务 | 地址 |
+|------|------|
+| 后端（源码 / jar） | `http://localhost:8088` |
+| 管理端开发 | `http://localhost:5173/console/` |
+| 小程序 H5 开发 | `http://localhost:5174` |
+| Docker Compose | `http://localhost:8080/console/`，可用 `XRSIGAN_PORT` 修改 |
+| Swagger UI | 开发环境 `http://localhost:8088/swagger-ui.html`，生产关闭 |
+
+改后端端口：`--server.port` 或 `server.port`。
+
 ## 环境
 
 - JDK 17+

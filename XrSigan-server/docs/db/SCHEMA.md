@@ -8,7 +8,7 @@
 - 多数业务表主键为 UUID（MySQL 存 `CHAR(36)`；PostgreSQL 中 `terms_rules`、`stored_files`、CMS 和 AI 表也存 `CHAR(36)`）
 - `status`：`0` 启用，`-1` 删除；部分表另有禁用态
 - 时间字段一般为 `created_at` / `updated_at`
-- 密码、API Key、哈希只存在库中，助手不得展示明文
+- 密码、密钥、哈希只存在库中，助手不得展示明文
 
 权威 DDL：`docs/db/mysql/`、`docs/db/postgresql/`。表结构变更后请重建知识库索引。
 

@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * CMS / 官网门户模块开关（默认关闭）。
  * <p>
- * 启用方式：{@code app.cms.enabled=true}，并执行 init_cms.sql（见 docs/db/CMS_MODULE.md）。
+ * 启用方式：{@code app.cms.enabled=true}，并执行 init_cms.sql（见 docs/features/CMS.md）。
  */
 @ConfigurationProperties(prefix = "app.cms")
 public class CmsModuleProperties {

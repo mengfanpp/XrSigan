@@ -14,7 +14,7 @@ mvn -DskipTests package
 
 改核心库时，先在 [XrSigan-core](https://github.com/mengfanpp/XrSigan-core) 执行 `mvn test install`。
 
-默认端口 `8088`。数据库脚本见 `docs/db/`。
+默认端口 `8088`。文档从 [docs/README.md](docs/README.md) 进入，架构见 [docs/development/ARCHITECTURE.md](docs/development/ARCHITECTURE.md)。数据库脚本见 `docs/db/`。开发环境 Swagger UI：`http://localhost:8088/swagger-ui.html`。
 
 ## 许可证
 
