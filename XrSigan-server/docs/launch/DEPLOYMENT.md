@@ -47,7 +47,7 @@ mysql -u xrsigan -p xrsigan < docs/db/mysql/init_sigan.sql
 
 配置入口是 `src/main/resources/application.yml`。共用默认在 `application-common.yml`，本地差异在 `application-dev.yml`，生产差异在 `application-prod.yml`。默认 profile 为 `dev,mysql`。
 
-管理端开发：`XrSigan-console` 执行 `npm run dev`，打开 `http://localhost:5173/console/`。
+管理端开发：`XrSigan-console` 执行 `npm run dev`，打开 `http://localhost:5173/console/`。本地官网的「管理入口」会转到该地址；前端没启动时会提示先启动管理端。
 
 小程序端：`XrSigan-mini-prog` 执行 `npm ci && npm run dev:h5`，打开 `http://localhost:5174`。生产部署见下文「小程序与 H5」。
 
