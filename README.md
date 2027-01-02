@@ -6,6 +6,15 @@ XrSigan 是一套 Spring Boot 管理端底座：REST API、Vue 管理端、小�
 
 本仓库是社区版，使用 Apache-2.0 许可证。
 
+## 技术栈
+
+| 项目 | 版本 |
+|------|------|
+| Spring Boot | 4.2.1，与 [XrSigan-core](https://github.com/mengfanpp/XrSigan-core) 2.x 对齐 |
+| Java | 17+ |
+| 管理端 | Vue 3 |
+| 数据库 | MySQL 8.0+ 或 PostgreSQL 13+ |
+
 ## 仓库
 
 | 仓库 | 内容 |
