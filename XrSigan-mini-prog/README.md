@@ -48,7 +48,7 @@ H5 默认请求同域的 `/api`，由 Nginx 托管静态文件并代理 `/api` �
 
 ## 部署
 
-社区版 Compose 提供管理端和后端。小程序端单独构建后部署。登录态在 HttpOnly Cookie 里，H5 与后端同域部署，微信小程序使用已配置的 HTTPS API 域名。
+社区版 Compose 提供管理端和后端。小程序端单独构建后部署。H5 登录态在 HttpOnly Cookie 里，必须与后端同域。微信小程序把登录返回的令牌存在本地，请求时带 `Authorization`，并使用已配置的 HTTPS API 域名。
 
 ### H5
 

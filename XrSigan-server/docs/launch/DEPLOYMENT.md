@@ -74,7 +74,7 @@ core 依赖从 Maven Central 拉取。需要换镜像源时设置 `MAVEN_MIRROR`
 
 ## 小程序与 H5
 
-H5 和微信小程序对接同一套后端 API。登录态使用 HttpOnly Cookie。H5 必须与后端同域，由反向代理把 `/api` 和 `/files` 转到后端；微信小程序必须配置 HTTPS 合法域名。
+H5 和微信小程序对接同一套后端 API。H5 登录态使用 HttpOnly Cookie，必须与后端同域，由反向代理把 `/api` 和 `/files` 转到后端。微信小程序使用登录返回的令牌，并必须配置 HTTPS 合法域名。
 
 ```bash
 cd XrSigan/XrSigan-mini-prog

@@ -66,7 +66,7 @@ function isRefreshAuthFailure(body) {
   const message = body.message || ''
   return code === ErrorCode.KICKED
     || code === ErrorCode.DISABLED
-    || /无效|过期|禁用|其他设备|类型错误|用户不存在|重新登录/.test(message)
+    || /无效|过期|禁用|其他设备|类型错误|用户不存在|重新登录|不能为空/.test(message)
 }
 
 function sessionEndReason(code, message) {

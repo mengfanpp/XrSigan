@@ -60,6 +60,7 @@ test('刷新失败时识别原因', async () => {
     [fail(200, 'SessionKicked'), ErrorCode.KICKED],
     [fail(200, undefined, '用户已被禁用'), ErrorCode.DISABLED],
     [fail(200, undefined, 'Refresh Token无效或已过期'), ErrorCode.UNAUTHORIZED],
+    [fail(200, undefined, 'Refresh Token不能为空'), ErrorCode.UNAUTHORIZED],
   ]
   for (const [res, code] of cases) {
     const { state, get } = setup(() => res, { expiring: true })

@@ -1,6 +1,6 @@
 # CSRF 说明
 
-管理端和小程序的登录态在 HttpOnly Cookie 里。跨站页面如果能让浏览器自动带上这些 Cookie 发写请求，就构成 CSRF。
+管理端和 H5 的登录态在 HttpOnly Cookie 里。跨站页面如果能让浏览器自动带上这些 Cookie 发写请求，就构成 CSRF。
 
 当前 `/api/**` 的安全链关闭了 Spring Security 的 CSRF Token。实际约束是：
 

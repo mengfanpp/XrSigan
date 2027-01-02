@@ -42,7 +42,7 @@ XrSigan 是管理端底座：先提供登录、权限、系统管理和文件能
   → Controller
 ```
 
-管理端和小程序登录后使用 HttpOnly Cookie（`xrsigan_access`、`xrsigan_refresh`）。旧客户端仍可带 `Authorization` 头。Refresh Token 不能当 Access Token 用。细节见 [登录会话说明](../api/登录会话说明.md)。
+管理端和 H5 登录后使用 HttpOnly Cookie（`xrsigan_access`、`xrsigan_refresh`）。微信小程序带 `Authorization` 头。Refresh Token 不能当 Access Token 用。细节见 [登录会话说明](../api/登录会话说明.md)。
 
 公开接口包括登录与验证码、`/api/v1/public/**`、条款、行政区划。CMS 开启后，`/api/v1/cms/**` 也对未登录访客开放。管理功能在 `/api/v1/admin/**`，需要登录和对应权限。当前用户信息在 `/api/v1/users/me`。
 
