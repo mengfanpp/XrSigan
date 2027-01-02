@@ -73,6 +73,9 @@ http.interceptors.response.use(
     }
 
     if (status === 403 && error.response?.data?.errorCode === 'PasswordExpired') {
+      void import('@/stores/app').then(({ useAppStore }) => {
+        useAppStore().passwordExpired = true
+      })
       void import('@/router').then(({ default: router }) => {
         if (router.currentRoute.value.name !== 'profile') {
           void router.replace({ name: 'profile', query: { expired: 'true' } })

@@ -24,12 +24,14 @@ import {
   type AdminProfile,
   type ProfileMeta,
 } from '@/api/profile'
+import { useAppStore } from '@/stores/app'
 import { useAuthStore } from '@/stores/auth'
 
 const message = useMessage()
 const auth = useAuthStore()
+const app = useAppStore()
 const route = useRoute()
-const passwordExpired = computed(() => route.query.expired === 'true')
+const passwordExpired = computed(() => app.passwordExpired || route.query.expired === 'true')
 
 const loading = ref(false)
 const saving = ref(false)
@@ -149,11 +151,18 @@ async function onChangePassword() {
   changingPassword.value = true
   try {
     await changePassword({ ...passwordForm })
+    const wasExpired = passwordExpired.value
+    app.passwordExpired = false
+    try {
+      await app.loadBootstrap()
+    } catch {
+      /* 密码已经改成功。bootstrap 失败时先清掉过期标记，避免继续被拦在资料页 */
+    }
     message.success('密码修改成功')
     showPasswordForm.value = false
-    if (passwordExpired.value) {
+    if (wasExpired && !app.passwordExpired) {
       const { default: router } = await import('@/router')
-      await router.replace({ name: 'profile' })
+      await router.replace(app.homePath())
     }
   } catch (e) {
     message.error(e instanceof Error ? e.message : '修改密码失败')
